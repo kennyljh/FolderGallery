@@ -13,6 +13,7 @@
 #include <QTimer>
 #include <QList>
 #include <QPixmap>
+#include "guiutil.h"
 
 class DirectoryCard : public QFrame{
     Q_OBJECT
@@ -26,6 +27,8 @@ class DirectoryCard : public QFrame{
 
     private:
         QTimer *hoverTimer;
+
+        GUIUtil guiUtil;
 
         bool mouseWithinCard;
 

@@ -53,16 +53,13 @@ DirectoryCard::DirectoryCard(QFileInfo &folderInfo, QFileInfoList &filesInfos,
         stackContainer = new QWidget(this);
         stackContainer->setFixedWidth(width);
             leftImageLabel = new QLabel(stackContainer);
-            leftImageLabel->move(0, 0);
             leftImageLabel->setHidden(true);
 
             middleImageLabel = new QLabel(stackContainer);
-            middleImageLabel->move(20, 20);
             middleImageLabel->stackUnder(leftImageLabel);
             middleImageLabel->setHidden(true);
 
             rightImageLabel = new QLabel(stackContainer);
-            rightImageLabel->move(40, 40);
             rightImageLabel->stackUnder(middleImageLabel);
             rightImageLabel->setHidden(true);
 
@@ -110,7 +107,7 @@ void DirectoryCard::processCardsAsync(){
         filesToProcess.append(getFilesInfo().at(thirdQuarter));
 
         QSize size;
-        size.setWidth(imageLabel->size().width() / 2);
+        size.setWidth(imageLabel->size().width() / 1.5);
 
         QList<QPixmap> pixmapList;
 
@@ -135,13 +132,30 @@ void DirectoryCard::processCardsAsync(){
             return;
         }
 
-        QMetaObject::invokeMethod(this, [this, pixmapList](){
+        int width = imageLabel->size().width() / 1.5;
+
+        QMetaObject::invokeMethod(this, [this, pixmapList, width](){
 
             if (!mouseWithinCard) return;
 
-            leftImageLabel->setPixmap(pixmapList.at(0));
-            middleImageLabel->setPixmap(pixmapList.at(1));
-            rightImageLabel->setPixmap(pixmapList.at(2));
+            leftImageLabel->setPixmap(pixmapList.at(0).scaledToWidth(width, Qt::SmoothTransformation));
+            leftImageLabel->adjustSize();
+            middleImageLabel->setPixmap(pixmapList.at(1).scaledToWidth(width, Qt::SmoothTransformation));
+            middleImageLabel->adjustSize();
+            rightImageLabel->setPixmap(pixmapList.at(2).scaledToWidth(width, Qt::SmoothTransformation));
+            rightImageLabel->adjustSize();
+
+            int fullWidth = mainLayout->contentsRect().width();
+            int fullHeight = mainLayout->contentsRect().height();
+
+            int scaledWidth = leftImageLabel->contentsRect().width();
+            int scaledHeight = leftImageLabel->contentsRect().height();
+
+            leftImageLabel->move(0, 0);
+            middleImageLabel->move((fullWidth / 2 - scaledWidth / 2),
+                                   (fullHeight / 2 - scaledHeight / 2));
+            rightImageLabel->move(fullWidth - scaledWidth,
+                                  fullHeight - scaledHeight);
 
             emit hoverCardViewProcessed();
         }, Qt::QueuedConnection);
@@ -153,6 +167,10 @@ void DirectoryCard::hideHoverCardView(){
     imageLabel->setHidden(false);
     hline->setHidden(false);
     nameLabel->setHidden(false);
+
+    guiUtil.applyWidgetFade(*leftImageLabel, 300);
+    guiUtil.applyWidgetFade(*middleImageLabel, 300);
+    guiUtil.applyWidgetFade(*rightImageLabel, 300);
 
     leftImageLabel->setHidden(true);
     middleImageLabel->setHidden(true);
@@ -176,8 +194,6 @@ void DirectoryCard::showHoverCardView(){
     middleImageLabel->setHidden(false);
     rightImageLabel->setHidden(false);
 }
-
-
 
 
 
