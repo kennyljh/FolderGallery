@@ -28,6 +28,8 @@ class DirectoryCard : public QFrame{
     private:
         QTimer *hoverTimer;
 
+        QTimer *rotateTimer;
+
         GUIUtil guiUtil;
 
         bool mouseWithinCard;
@@ -41,6 +43,8 @@ class DirectoryCard : public QFrame{
         void processCardsAsync();
 
         void hideHoverCardView();
+
+        void stopTimers();
 
         QFileInfo folderInfo;
         QFileInfoList filesInfos;
@@ -59,6 +63,11 @@ class DirectoryCard : public QFrame{
         void cardEntered();
 
         void showHoverCardView();
+
+        void cardViewRoundRobin();
+
+        void cardViewSwap(QLabel &leftLabel, QLabel &middleLabel,
+                            QLabel &rightLabel);
 
     signals:
         void hoverCardViewProcessed();

@@ -26,6 +26,19 @@ void GUIUtil::applyWidgetFade(QWidget &widget, int duration){
     );
 }
 
+void GUIUtil::applyPermanentWidgetFade(QWidget &widget, int duration, float fadeLimit){
+
+    QGraphicsOpacityEffect *effect = new QGraphicsOpacityEffect(&widget);
+    widget.setGraphicsEffect(effect);
+
+    QPropertyAnimation *fade = new QPropertyAnimation(effect, "opacity");
+    fade->setDuration(duration);
+    fade->setStartValue(0.0);
+    fade->setEndValue(fadeLimit);
+    fade->setEasingCurve(QEasingCurve::InOutQuad);
+    fade->start(QAbstractAnimation::KeepWhenStopped);
+}
+
 void GUIUtil::populateCBox(QComboBox &cbox,
                             QStringList &list, QString &current){
 

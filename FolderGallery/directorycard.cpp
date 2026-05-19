@@ -22,8 +22,12 @@ DirectoryCard::DirectoryCard(QFileInfo &folderInfo, QFileInfoList &filesInfos,
     hoverTimer = new QTimer(this);
     hoverTimer->setSingleShot(true);
 
+    rotateTimer = new QTimer(this);
+
     connect(hoverTimer, &QTimer::timeout,
                 this, &DirectoryCard::cardEntered);
+    connect(rotateTimer, &QTimer::timeout,
+                this, &DirectoryCard::cardViewRoundRobin);
     connect(this, &DirectoryCard::hoverCardViewProcessed,
                 this, &DirectoryCard::showHoverCardView);
 
@@ -52,15 +56,14 @@ DirectoryCard::DirectoryCard(QFileInfo &folderInfo, QFileInfoList &filesInfos,
 
         stackContainer = new QWidget(this);
         stackContainer->setFixedWidth(width);
+
             leftImageLabel = new QLabel(stackContainer);
             leftImageLabel->setHidden(true);
 
             middleImageLabel = new QLabel(stackContainer);
-            middleImageLabel->stackUnder(leftImageLabel);
             middleImageLabel->setHidden(true);
 
             rightImageLabel = new QLabel(stackContainer);
-            rightImageLabel->stackUnder(middleImageLabel);
             rightImageLabel->setHidden(true);
 
     mainLayout->addWidget(stackContainer);
@@ -85,7 +88,8 @@ void DirectoryCard::leaveEvent(QEvent *event){
     qDebug() << "Left card: " + getFolderInfo().baseName();
 
     QMetaObject::invokeMethod(this, [this](){
-        hoverTimer->stop();
+
+        stopTimers();
         mouseWithinCard = false;
         hideHoverCardView();
     }, Qt::QueuedConnection);
@@ -138,12 +142,16 @@ void DirectoryCard::processCardsAsync(){
 
             if (!mouseWithinCard) return;
 
-            leftImageLabel->setPixmap(pixmapList.at(0).scaledToWidth(width, Qt::SmoothTransformation));
-            leftImageLabel->adjustSize();
-            middleImageLabel->setPixmap(pixmapList.at(1).scaledToWidth(width, Qt::SmoothTransformation));
+            middleImageLabel->setPixmap(pixmapList.at(0).scaledToWidth(width, Qt::SmoothTransformation));
             middleImageLabel->adjustSize();
-            rightImageLabel->setPixmap(pixmapList.at(2).scaledToWidth(width, Qt::SmoothTransformation));
+
+            rightImageLabel->setPixmap(pixmapList.at(1).scaledToWidth(width, Qt::SmoothTransformation));
             rightImageLabel->adjustSize();
+            rightImageLabel->stackUnder(middleImageLabel);
+
+            leftImageLabel->setPixmap(pixmapList.at(2).scaledToWidth(width, Qt::SmoothTransformation));
+            leftImageLabel->adjustSize();
+            leftImageLabel->stackUnder(rightImageLabel);
 
             int fullWidth = mainLayout->contentsRect().width();
             int fullHeight = mainLayout->contentsRect().height();
@@ -181,6 +189,11 @@ void DirectoryCard::hideHoverCardView(){
     hoverCardViewLoaded = false;
 }
 
+void DirectoryCard::stopTimers(){
+    hoverTimer->stop();
+    rotateTimer->stop();
+}
+
 void DirectoryCard::cardEntered(){
 
     qDebug() << "Entered card: " + getFolderInfo().baseName();
@@ -191,19 +204,39 @@ void DirectoryCard::cardEntered(){
 void DirectoryCard::showHoverCardView(){
 
     imageLabel->setHidden(true);
-    guiUtil.applyWidgetFade(*leftImageLabel, 200);
+    guiUtil.applyPermanentWidgetFade(*leftImageLabel, 200, 0.5);
 
     hline->setHidden(true);
     guiUtil.applyWidgetFade(*middleImageLabel, 300);
 
     nameLabel->setHidden(true);
-    guiUtil.applyWidgetFade(*rightImageLabel, 400);
+    guiUtil.applyPermanentWidgetFade(*rightImageLabel, 200, 0.5);
 
     leftImageLabel->setHidden(false);
     middleImageLabel->setHidden(false);
     rightImageLabel->setHidden(false);
 
     hoverCardViewLoaded = true;
+    rotateTimer->start(3000);
+}
+
+void DirectoryCard::cardViewRoundRobin(){
+
+    qDebug() << "Card round robin started";
+    cardViewSwap(*leftImageLabel, *middleImageLabel, *rightImageLabel);
+}
+
+void DirectoryCard::cardViewSwap(QLabel &leftLabel, QLabel &middleLabel,
+                                    QLabel &rightLabel){
+
+    QPixmap tempPix = leftLabel.pixmap();
+    leftLabel.setPixmap(middleLabel.pixmap());
+    guiUtil.applyPermanentWidgetFade(*leftImageLabel, 0, 0.5);
+
+    middleLabel.setPixmap(rightLabel.pixmap());
+
+    rightLabel.setPixmap(tempPix);
+    guiUtil.applyPermanentWidgetFade(*rightImageLabel, 0, 0.5);
 }
 
 

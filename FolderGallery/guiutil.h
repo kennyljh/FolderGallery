@@ -18,6 +18,8 @@ class GUIUtil {
          */
         void applyWidgetFade(QWidget &widget, int duration);
 
+        void applyPermanentWidgetFade(QWidget &widget, int duration, float fadeLimit);
+
         /**
          * @brief populateCBox - populates given combo box
          * with list of strings and sets current selected
