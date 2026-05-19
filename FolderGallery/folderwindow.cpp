@@ -118,6 +118,7 @@ FolderWindow::FolderWindow(IOManager::folderBundle bundle,
 void FolderWindow::resizeEvent(QResizeEvent *event){
 
     resizeTimer->start(500);
+    QMainWindow::resizeEvent(event);
 }
 
 QMap<QString, QFileInfo> FolderWindow::getBundleToProcess(){

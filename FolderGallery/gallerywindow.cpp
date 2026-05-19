@@ -112,6 +112,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 void GalleryWindow::resizeEvent(QResizeEvent *event){
 
     resizeTimer->start(500);
+    QMainWindow::resizeEvent(event);
 }
 
 QMap<QString, IOManager::folderBundle> GalleryWindow::getBundleToProcess(){

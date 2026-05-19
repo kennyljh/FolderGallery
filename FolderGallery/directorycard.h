@@ -8,6 +8,11 @@
 #include <QIcon>
 #include <QFileInfo>
 #include <QFileInfoList>
+#include <QEnterEvent>
+#include <QEvent>
+#include <QTimer>
+#include <QList>
+#include <QPixmap>
 
 class DirectoryCard : public QFrame{
     Q_OBJECT
@@ -20,14 +25,33 @@ class DirectoryCard : public QFrame{
         QFileInfoList getFilesInfo();
 
     private:
+        QTimer *hoverTimer;
+
+        void enterEvent(QEnterEvent *event) override;
+
+        void leaveEvent(QEvent *event) override;
+
+        void processCardsAsync();
+
         QFileInfo folderInfo;
         QFileInfoList filesInfos;
 
         QVBoxLayout *mainLayout;
         QLabel *imageLabel;
+        QFrame *hline;
         QLabel *nameLabel;
 
-        // TODO - create hover functionality
+        QLabel *leftImageLabel;
+        QLabel *middleImageLabel;
+        QLabel *rightImageLabel;
+
+    private slots:
+        void cardEntered();
+
+        void showHoverCardView();
+
+    signals:
+        void hoverCardViewProcessed();
 };
 
 #endif // DIRECTORYCARD_H
