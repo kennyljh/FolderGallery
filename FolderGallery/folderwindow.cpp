@@ -64,6 +64,7 @@ FolderWindow::FolderWindow(IOManager::folderBundle bundle,
             openFolderBtn = new QPushButton(topFrame);
             openFolderBtn->setIcon(QIcon(":/icons/folder-light.svg"));
             openFolderBtn->setFixedHeight(28);
+            openFolderBtn->setToolTip("Open Folder");
             connect(openFolderBtn, &QPushButton::clicked,
                         this, &FolderWindow::folderButtonClicked);
 

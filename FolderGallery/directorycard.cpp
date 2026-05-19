@@ -111,7 +111,7 @@ void DirectoryCard::processCardsAsync(){
         filesToProcess.append(getFilesInfo().at(thirdQuarter));
 
         QSize size;
-        size.setWidth(imageLabel->size().width() / 1.25);
+        size.setWidth(imageLabel->size().width() * downsizeScale);
 
         QList<QPixmap> pixmapList;
 
@@ -136,7 +136,7 @@ void DirectoryCard::processCardsAsync(){
             return;
         }
 
-        int width = imageLabel->size().width() / 1.25;
+        int width = imageLabel->size().width() * downsizeScale;
 
         QMetaObject::invokeMethod(this, [this, pixmapList, width](){
 
@@ -217,7 +217,7 @@ void DirectoryCard::showHoverCardView(){
     rightImageLabel->setHidden(false);
 
     hoverCardViewLoaded = true;
-    rotateTimer->start(3000);
+    rotateTimer->start(2500);
 }
 
 void DirectoryCard::cardViewRoundRobin(){
@@ -238,26 +238,3 @@ void DirectoryCard::cardViewSwap(QLabel &leftLabel, QLabel &middleLabel,
     rightLabel.setPixmap(tempPix);
     guiUtil.applyPermanentWidgetFade(*rightImageLabel, 0, 0.5);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

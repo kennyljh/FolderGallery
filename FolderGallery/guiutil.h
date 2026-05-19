@@ -18,7 +18,15 @@ class GUIUtil {
          */
         void applyWidgetFade(QWidget &widget, int duration);
 
-        void applyPermanentWidgetFade(QWidget &widget, int duration, float fadeLimit);
+        /**
+         * @brief applyPermanentWidgetFade - apply permanent fade
+         * animation effect to selected widget
+         * @param widget
+         * @param duration
+         * @param fadeLimit
+         */
+        void applyPermanentWidgetFade(QWidget &widget, int duration,
+                                        float fadeLimit);
 
         /**
          * @brief populateCBox - populates given combo box

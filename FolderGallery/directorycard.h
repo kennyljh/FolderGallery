@@ -26,24 +26,61 @@ class DirectoryCard : public QFrame{
         QFileInfoList getFilesInfo();
 
     private:
+        /**
+         * @brief downsizeScale - scale of the image on hover
+         * view
+         */
+        float downsizeScale = 0.90;
+
+        /**
+         * @brief hoverTimer - timer for detecting if mouse
+         * is within card for long enough to initiate
+         * hover view
+         */
         QTimer *hoverTimer;
 
+        /**
+         * @brief rotateTimer - timer for hover card
+         * view round robin
+         */
         QTimer *rotateTimer;
 
         GUIUtil guiUtil;
 
+        /**
+         * @brief mouseWithinCard - used to decide if async
+         * hover card processing should proceed depending on
+         * if mouse if still within card
+         */
         bool mouseWithinCard;
 
+        /**
+         * @brief hoverCardViewLoaded - used to decide if
+         * post-hover view widget fade should be applied
+         * depending on if hover cards were loaded
+         */
         bool hoverCardViewLoaded = false;
 
         void enterEvent(QEnterEvent *event) override;
 
         void leaveEvent(QEvent *event) override;
 
+        /**
+         * @brief processCardsAsync - asynchronous, processes
+         * hover cards to be displayed
+         */
         void processCardsAsync();
 
+        /**
+         * @brief hideHoverCardView - reset hidden attribute of
+         * all widgets involved in applying hover card view
+         */
         void hideHoverCardView();
 
+        /**
+         * @brief stopTimers - stops all timers in
+         * DirectoryCard
+         */
         void stopTimers();
 
         QFileInfo folderInfo;
@@ -60,16 +97,38 @@ class DirectoryCard : public QFrame{
         QLabel *rightImageLabel;
 
     private slots:
+        /**
+         * @brief cardEntered - called when hoverTimer has timed
+         * out to confirm showing hover card view
+         */
         void cardEntered();
 
+        /**
+         * @brief showHoverCardView - sets hidden attribute of
+         * involved widgets in hover card view and starts
+         * RR timer
+         */
         void showHoverCardView();
 
+        /**
+         * @brief cardViewRoundRobin - called when rotateTimer
+         * has timed out to confirm pixmap swap
+         */
         void cardViewRoundRobin();
 
+        /**
+         * @brief cardViewSwap - swaps all cards views in RR fashion
+         * @param leftLabel
+         * @param middleLabel
+         * @param rightLabel
+         */
         void cardViewSwap(QLabel &leftLabel, QLabel &middleLabel,
                             QLabel &rightLabel);
 
     signals:
+        /**
+         * @brief hoverCardViewProcessed - signals when
+         */
         void hoverCardViewProcessed();
 };
 
