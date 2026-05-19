@@ -32,6 +32,8 @@ class DirectoryCard : public QFrame{
 
         bool mouseWithinCard;
 
+        bool hoverCardViewLoaded = false;
+
         void enterEvent(QEnterEvent *event) override;
 
         void leaveEvent(QEvent *event) override;

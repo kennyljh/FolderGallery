@@ -107,7 +107,7 @@ void DirectoryCard::processCardsAsync(){
         filesToProcess.append(getFilesInfo().at(thirdQuarter));
 
         QSize size;
-        size.setWidth(imageLabel->size().width() / 1.5);
+        size.setWidth(imageLabel->size().width() / 1.25);
 
         QList<QPixmap> pixmapList;
 
@@ -132,7 +132,7 @@ void DirectoryCard::processCardsAsync(){
             return;
         }
 
-        int width = imageLabel->size().width() / 1.5;
+        int width = imageLabel->size().width() / 1.25;
 
         QMetaObject::invokeMethod(this, [this, pixmapList, width](){
 
@@ -168,13 +168,17 @@ void DirectoryCard::hideHoverCardView(){
     hline->setHidden(false);
     nameLabel->setHidden(false);
 
-    guiUtil.applyWidgetFade(*leftImageLabel, 300);
-    guiUtil.applyWidgetFade(*middleImageLabel, 300);
-    guiUtil.applyWidgetFade(*rightImageLabel, 300);
+    if (hoverCardViewLoaded){
+        guiUtil.applyWidgetFade(*imageLabel, 300);
+        guiUtil.applyWidgetFade(*hline, 300);
+        guiUtil.applyWidgetFade(*nameLabel, 300);
+    }
 
     leftImageLabel->setHidden(true);
     middleImageLabel->setHidden(true);
     rightImageLabel->setHidden(true);
+
+    hoverCardViewLoaded = false;
 }
 
 void DirectoryCard::cardEntered(){
@@ -187,12 +191,19 @@ void DirectoryCard::cardEntered(){
 void DirectoryCard::showHoverCardView(){
 
     imageLabel->setHidden(true);
+    guiUtil.applyWidgetFade(*leftImageLabel, 200);
+
     hline->setHidden(true);
+    guiUtil.applyWidgetFade(*middleImageLabel, 300);
+
     nameLabel->setHidden(true);
+    guiUtil.applyWidgetFade(*rightImageLabel, 400);
 
     leftImageLabel->setHidden(false);
     middleImageLabel->setHidden(false);
     rightImageLabel->setHidden(false);
+
+    hoverCardViewLoaded = true;
 }
 
 
