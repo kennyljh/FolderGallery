@@ -27,11 +27,15 @@ class DirectoryCard : public QFrame{
     private:
         QTimer *hoverTimer;
 
+        bool mouseWithinCard;
+
         void enterEvent(QEnterEvent *event) override;
 
         void leaveEvent(QEvent *event) override;
 
         void processCardsAsync();
+
+        void hideHoverCardView();
 
         QFileInfo folderInfo;
         QFileInfoList filesInfos;
@@ -41,6 +45,7 @@ class DirectoryCard : public QFrame{
         QFrame *hline;
         QLabel *nameLabel;
 
+        QWidget *stackContainer;
         QLabel *leftImageLabel;
         QLabel *middleImageLabel;
         QLabel *rightImageLabel;

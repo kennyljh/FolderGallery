@@ -50,23 +50,23 @@ DirectoryCard::DirectoryCard(QFileInfo &folderInfo, QFileInfoList &filesInfos,
     mainLayout->addWidget(hline);
     mainLayout->addWidget(nameLabel);
 
-        leftImageLabel = new QLabel(this);
-        leftImageLabel->move(0, 0);
-        leftImageLabel->setHidden(true);
+        stackContainer = new QWidget(this);
+        stackContainer->setFixedWidth(width);
+            leftImageLabel = new QLabel(stackContainer);
+            leftImageLabel->move(0, 0);
+            leftImageLabel->setHidden(true);
 
-        middleImageLabel = new QLabel(this);
-        middleImageLabel->move(20, 20);
-        middleImageLabel->stackUnder(leftImageLabel);
-        middleImageLabel->setHidden(true);
+            middleImageLabel = new QLabel(stackContainer);
+            middleImageLabel->move(20, 20);
+            middleImageLabel->stackUnder(leftImageLabel);
+            middleImageLabel->setHidden(true);
 
-        rightImageLabel = new QLabel(this);
-        rightImageLabel->move(40, 40);
-        rightImageLabel->stackUnder(middleImageLabel);
-        rightImageLabel->setHidden(true);
+            rightImageLabel = new QLabel(stackContainer);
+            rightImageLabel->move(40, 40);
+            rightImageLabel->stackUnder(middleImageLabel);
+            rightImageLabel->setHidden(true);
 
-    mainLayout->addWidget(leftImageLabel);
-    mainLayout->addWidget(middleImageLabel);
-    mainLayout->addWidget(rightImageLabel);
+    mainLayout->addWidget(stackContainer);
 }
 
 QFileInfo DirectoryCard::getFolderInfo(){
@@ -86,6 +86,13 @@ void DirectoryCard::enterEvent(QEnterEvent *event){
 void DirectoryCard::leaveEvent(QEvent *event){
 
     qDebug() << "Left card: " + getFolderInfo().baseName();
+
+    QMetaObject::invokeMethod(this, [this](){
+        hoverTimer->stop();
+        mouseWithinCard = false;
+        hideHoverCardView();
+    }, Qt::QueuedConnection);
+
     QFrame::leaveEvent(event);
 }
 
@@ -103,7 +110,7 @@ void DirectoryCard::processCardsAsync(){
         filesToProcess.append(getFilesInfo().at(thirdQuarter));
 
         QSize size;
-        size.setWidth(imageLabel->size().width() / 3);
+        size.setWidth(imageLabel->size().width() / 2);
 
         QList<QPixmap> pixmapList;
 
@@ -123,20 +130,40 @@ void DirectoryCard::processCardsAsync(){
             qDebug() << "Processed image: " + filesToProcess.at(i).baseName();
         }
 
-        if (pixmapList.size() < 4){
+        if (pixmapList.size() < 3){
             qDebug() << "Pixmap list does not have at least 3 images";
             return;
         }
 
         QMetaObject::invokeMethod(this, [this, pixmapList](){
 
+            if (!mouseWithinCard) return;
+
             leftImageLabel->setPixmap(pixmapList.at(0));
             middleImageLabel->setPixmap(pixmapList.at(1));
             rightImageLabel->setPixmap(pixmapList.at(2));
 
             emit hoverCardViewProcessed();
-        });
+        }, Qt::QueuedConnection);
     });
+}
+
+void DirectoryCard::hideHoverCardView(){
+
+    imageLabel->setHidden(false);
+    hline->setHidden(false);
+    nameLabel->setHidden(false);
+
+    leftImageLabel->setHidden(true);
+    middleImageLabel->setHidden(true);
+    rightImageLabel->setHidden(true);
+}
+
+void DirectoryCard::cardEntered(){
+
+    qDebug() << "Entered card: " + getFolderInfo().baseName();
+    mouseWithinCard = true;
+    processCardsAsync();
 }
 
 void DirectoryCard::showHoverCardView(){
@@ -150,11 +177,7 @@ void DirectoryCard::showHoverCardView(){
     rightImageLabel->setHidden(false);
 }
 
-void DirectoryCard::cardEntered(){
 
-    qDebug() << "Entered card: " + getFolderInfo().baseName();
-    processCardsAsync();
-}
 
 
 
