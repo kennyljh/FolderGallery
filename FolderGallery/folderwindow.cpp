@@ -313,7 +313,13 @@ void FolderWindow::cardRenderComplete(){
     qDebug() << "Card rendering session complete";
 
     int scrollBarMax = galleryLWidget->verticalScrollBar()->maximum();
-    if (scrollBarMax == 0) return;
+
+    if (scrollBarMax == 0) {
+        qDebug() << "Scrollbar maxed out after rendering, render more";
+        processFilesAsync(resizeRender);
+        return;
+    }
+
     if ((galleryLWidget->verticalScrollBar()->value() / scrollBarMax) == 1){
 
         scrollBarValueChanged(galleryLWidget->verticalScrollBar()->value());
