@@ -16,6 +16,8 @@ class SettingsDialog : public QDialog{
         QVBoxLayout *mainLayout;
         QCheckBox *saveLastDirChkBox;
 
+        // todo - allow changing of ratios?
+
         void readSettings();
 
         void writeSettings();

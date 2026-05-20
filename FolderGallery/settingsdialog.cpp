@@ -8,8 +8,9 @@
 
 SettingsDialog::SettingsDialog(QWidget *parent) : QDialog(parent) {
 
+    setWindowTitle("Settings");
     mainLayout = new QVBoxLayout(this);
-        saveLastDirChkBox = new QCheckBox("Save Last Used Directory", this);
+        saveLastDirChkBox = new QCheckBox("Save Last Entered Directory", this);
     mainLayout->addWidget(saveLastDirChkBox);
 }
 

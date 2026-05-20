@@ -23,6 +23,8 @@
 #include <QImageReader>
 #include <QSize>
 #include <QScrollBar>
+#include <QPoint>
+#include <QRect>
 #include "iomanager.h"
 #include "directorycard.h"
 #include "guiutil.h"
@@ -256,14 +258,33 @@ void GalleryWindow::processFoldersAsync(int rMode){
             int cardWidth = iconSizeToVal.value(viewTypeCBox->currentText());
 
             QPixmap pix;
+            // images are first cropped depending if the width is larger than the height
+            // or vice versa. Only then are they scaled to fit the view type. All images
+            // are cropped to A4 size
             for (const auto &file : bundle.filesInfos){
 
-                // scale down images before reading, otherwise may exceed render limit for
-                // large images
                 QImageReader reader(file.absoluteFilePath());
-                QSize size;
-                size.setWidth(cardWidth);
-                reader.setScaledSize(size);
+
+                int imageWidth = reader.size().width();
+                int imageHeight = reader.size().height();
+
+                int cropWidth;
+                int cropHeight;
+
+                if (imageWidth > imageHeight){
+                    cropHeight = imageHeight;
+                    cropWidth = imageHeight / 1.414;
+                }
+                else {
+                    cropWidth = imageWidth;
+                    cropHeight = imageWidth * 1.414;
+                }
+
+                QSize originalSize(cropWidth, cropHeight);
+                reader.setClipRect(QRect(QPoint(0, 0), originalSize));
+
+                QSize scaledSize(cardWidth, cardWidth * 1.414);
+                reader.setScaledSize(scaledSize);
 
                 QImage image;
                 if (!(image = reader.read()).isNull()){
