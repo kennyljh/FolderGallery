@@ -13,7 +13,8 @@ SOURCES += \
     gallerywindow.cpp \
     guiutil.cpp \
     iomanager.cpp \
-    sessionmanager.cpp
+    sessionmanager.cpp \
+    settingsdialog.cpp
 
 HEADERS += \
     directorycard.h \
@@ -22,7 +23,8 @@ HEADERS += \
     gallerywindow.h \
     guiutil.h \
     iomanager.h \
-    sessionmanager.h
+    sessionmanager.h \
+    settingsdialog.h
 
 RESOURCES += \
     resources.qrc

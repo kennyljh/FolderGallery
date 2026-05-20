@@ -123,6 +123,10 @@ class GalleryWindow : public QMainWindow{
          */
         void cardReset();
 
+        void readSettings();
+
+        void writeSettings();
+
         QFrame *centralFrame;
         QVBoxLayout *centralLayout;
 
@@ -225,6 +229,8 @@ class GalleryWindow : public QMainWindow{
          * @param item
          */
         void cardClicked(QListWidgetItem *item);
+
+        void settingsButtonClicked();
 
     signals:
         /**

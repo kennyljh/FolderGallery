@@ -26,6 +26,7 @@
 #include "iomanager.h"
 #include "directorycard.h"
 #include "guiutil.h"
+#include "settingsdialog.h"
 
 GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
@@ -80,6 +81,9 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
             settingsBtn = new QPushButton(topFrame);
             settingsBtn->setIcon(QIcon(":/icons/settings-light.svg"));
             settingsBtn->setFixedHeight(28);
+            connect(settingsBtn, &QPushButton::clicked,
+                        this, &GalleryWindow::settingsButtonClicked);
+
         topLayout->addWidget(folderPictureBtn);
         topLayout->addWidget(currentDirLnEdt, 1);
         topLayout->addWidget(searchBtn);
@@ -396,3 +400,21 @@ void GalleryWindow::cardClicked(QListWidgetItem *item){
         }
     }
 }
+
+void GalleryWindow::settingsButtonClicked(){
+
+    SettingsDialog *settings = new SettingsDialog(this);
+    settings->exec();
+}
+
+
+
+
+
+
+
+
+
+
+
+
