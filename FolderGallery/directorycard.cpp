@@ -66,7 +66,16 @@ DirectoryCard::DirectoryCard(QFileInfo &folderInfo, QFileInfoList &filesInfos,
             rightImageLabel = new QLabel(stackContainer);
             rightImageLabel->setHidden(true);
 
+    imageSwapPrgBar = new QProgressBar(this);
+    imageSwapPrgBar->setRange(0, 100);
+    imageSwapPrgBar->setTextVisible(false);
+    imageSwapPrgBar->setFixedWidth(width);
+    imageSwapPrgBar->setFixedHeight(5);
+    imageSwapPrgBar->setContentsMargins(0, 0, 0, 0);
+    imageSwapPrgBar->setHidden(true);
+
     mainLayout->addWidget(stackContainer);
+    mainLayout->addWidget(imageSwapPrgBar, 0, Qt::AlignHCenter);
 }
 
 QFileInfo DirectoryCard::getFolderInfo(){
@@ -185,6 +194,7 @@ void DirectoryCard::hideHoverCardView(){
     leftImageLabel->setHidden(true);
     middleImageLabel->setHidden(true);
     rightImageLabel->setHidden(true);
+    imageSwapPrgBar->setHidden(true);
 
     hoverCardViewLoaded = false;
 }
@@ -204,17 +214,20 @@ void DirectoryCard::cardEntered(){
 void DirectoryCard::showHoverCardView(){
 
     imageLabel->setHidden(true);
-    guiUtil.applyPermanentWidgetFade(*leftImageLabel, 200, 0.5);
-
     hline->setHidden(true);
-    guiUtil.applyWidgetFade(*middleImageLabel, 300);
-
     nameLabel->setHidden(true);
-    guiUtil.applyPermanentWidgetFade(*rightImageLabel, 200, 0.5);
 
     leftImageLabel->setHidden(false);
+    guiUtil.applyPermanentWidgetFade(*leftImageLabel, 200, 0.5);
+
     middleImageLabel->setHidden(false);
+    guiUtil.applyWidgetFade(*middleImageLabel, 300);
+
     rightImageLabel->setHidden(false);
+    guiUtil.applyPermanentWidgetFade(*rightImageLabel, 200, 0.5);
+
+    imageSwapPrgBar->setHidden(false);
+    guiUtil.applyProgressBarValueRise(*imageSwapPrgBar, 2500);
 
     hoverCardViewLoaded = true;
     rotateTimer->start(2500);
@@ -237,4 +250,6 @@ void DirectoryCard::cardViewSwap(QLabel &leftLabel, QLabel &middleLabel,
 
     rightLabel.setPixmap(tempPix);
     guiUtil.applyPermanentWidgetFade(*rightImageLabel, 0, 0.5);
+
+    guiUtil.applyProgressBarValueRise(*imageSwapPrgBar, 2500);
 }

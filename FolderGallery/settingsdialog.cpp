@@ -31,8 +31,10 @@ void SettingsDialog::readSettings(){
                         "Folder Gallery");
 
     settings.beginGroup("SettingsDialog");
+
     const bool saveLastDirState = settings.value("saveLastDir").toBool();
     saveLastDirChkBox->setChecked(saveLastDirState);
+
     settings.endGroup();
 }
 
@@ -43,7 +45,9 @@ void SettingsDialog::writeSettings(){
                         "Folder Gallery");
 
     settings.beginGroup("SettingsDialog");
+
     settings.setValue("saveLastDir", saveLastDirChkBox->checkState());
+
     settings.endGroup();
 
     this->accept();

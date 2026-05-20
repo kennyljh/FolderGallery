@@ -13,6 +13,7 @@
 #include <QTimer>
 #include <QList>
 #include <QPixmap>
+#include <QProgressBar>
 #include "guiutil.h"
 
 class DirectoryCard : public QFrame{
@@ -95,6 +96,8 @@ class DirectoryCard : public QFrame{
         QLabel *leftImageLabel;
         QLabel *middleImageLabel;
         QLabel *rightImageLabel;
+        QProgressBar *imageSwapPrgBar;
+
 
     private slots:
         /**

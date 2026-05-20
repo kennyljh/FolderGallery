@@ -46,16 +46,17 @@ void GUIUtil::populateCBox(QComboBox &cbox,
     cbox.setCurrentText(current);
 }
 
+void GUIUtil::applyProgressBarValueRise(QProgressBar &bar, int duration){
 
+    QPropertyAnimation *rise = new QPropertyAnimation(&bar, "value");
+    rise->setDuration(duration);
+    rise->setStartValue(0);
+    rise->setEndValue(100);
+    rise->start(QAbstractAnimation::DeleteWhenStopped);
 
-
-
-
-
-
-
-
-
-
-
-
+    QAbstractAnimation::connect(rise, &QPropertyAnimation::finished,
+        [&bar](){
+            bar.setGraphicsEffect(nullptr);
+        }
+    );
+}
