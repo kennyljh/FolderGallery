@@ -18,7 +18,7 @@ class SettingsDialog : public QDialog{
         QCheckBox *saveLastDirChkBox;
         QPushButton *saveSettingsBtn;
 
-        // todo - allow changing of ratios?
+        // todo - allow changing of ratios? card change timings?
 
        void readSettings();
 

@@ -383,7 +383,16 @@ void GalleryWindow::cardRenderComplete(){
     qDebug() << "Card rendering session complete";
 
     int scrollBarMax = galleryLWidget->verticalScrollBar()->maximum();
-    if (scrollBarMax == 0) return;
+
+    // for rare instances where a resize happens after initiating a
+    // session, and the program fails to load more cards because
+    // the scrollbar has not increased and can't be moved
+    if (scrollBarMax == 0) {
+        qDebug() << "Scrollbar maxed out after rendering, render more";
+        processFoldersAsync(resizeRender);
+        return;
+    }
+
     if ((galleryLWidget->verticalScrollBar()->value() / scrollBarMax) == 1){
 
         scrollBarValueChanged(galleryLWidget->verticalScrollBar()->value());

@@ -91,7 +91,7 @@ class SessionManager{
 
         /**
          * @brief increaseMaxCards - increase the maxCards
-         * count by the number of rounds. If result exceeds
+         * count by the number of rows. If result exceeds
          * limit, maxCards becomes the limit.
          * @param rowIncrease
          * @param cardLimit
