@@ -6,6 +6,7 @@
 #include <QVBoxLayout>
 #include <QCheckBox>
 #include <QLabel>
+#include <QPushButton>
 
 class SettingsDialog : public QDialog{
     Q_OBJECT
@@ -15,11 +16,13 @@ class SettingsDialog : public QDialog{
     private:
         QVBoxLayout *mainLayout;
         QCheckBox *saveLastDirChkBox;
+        QPushButton *saveSettingsBtn;
 
         // todo - allow changing of ratios?
 
-        void readSettings();
+       void readSettings();
 
+    private slots:
         void writeSettings();
 };
 

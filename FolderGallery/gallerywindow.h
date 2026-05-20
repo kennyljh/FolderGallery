@@ -17,6 +17,7 @@
 #include <QList>
 #include <QResizeEvent>
 #include <QTimer>
+#include <QCloseEvent>
 #include "iomanager.h"
 #include "guiutil.h"
 #include "sessionmanager.h"
@@ -123,8 +124,21 @@ class GalleryWindow : public QMainWindow{
          */
         void cardReset();
 
+        /**
+         * @brief closeEvent - includes settings write before closing
+         * application
+         * @param event
+         */
+        void closeEvent(QCloseEvent *event) override;
+
+        /**
+         * @brief readSettings - reads application settings
+         */
         void readSettings();
 
+        /**
+         * @brief writeSettings - writes application settings
+         */
         void writeSettings();
 
         QFrame *centralFrame;

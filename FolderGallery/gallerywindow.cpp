@@ -25,6 +25,9 @@
 #include <QScrollBar>
 #include <QPoint>
 #include <QRect>
+#include <QCloseEvent>
+#include <QSettings>
+#include <QDir>
 #include "iomanager.h"
 #include "directorycard.h"
 #include "guiutil.h"
@@ -113,6 +116,8 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
     centralLayout->setAlignment(Qt::AlignTop);
 
     setCentralWidget(centralFrame);
+
+    readSettings();
 }
 
 void GalleryWindow::resizeEvent(QResizeEvent *event){
@@ -138,6 +143,48 @@ void GalleryWindow::cardReset(){
 
     galleryLWidget->clear();
     session->reset();
+}
+
+void GalleryWindow::closeEvent(QCloseEvent *event){
+
+    writeSettings();
+    QMainWindow::closeEvent(event);
+}
+
+void GalleryWindow::readSettings(){
+
+    QSettings settings(QSettings::UserScope,
+                        "UseSoft",
+                        "Folder Gallery");
+
+    settings.beginGroup("SettingsDialog");
+
+    const QString lastDir = settings.value("lastDir").toString();
+
+    if (!lastDir.isNull() && !lastDir.isEmpty() && QDir(lastDir).exists())
+        currentDirLnEdt->setText(lastDir);
+
+    settings.endGroup();
+}
+
+void GalleryWindow::writeSettings(){
+
+    QSettings settings(QSettings::UserScope,
+                        "UseSoft",
+                        "Folder Gallery");
+
+    settings.beginGroup("SettingsDialog");
+
+    const bool saveLastDirState = settings.value("saveLastDir").toBool();
+
+    if (saveLastDirState){
+        settings.setValue("lastDir", currentDirLnEdt->text());
+    }
+    else {
+        settings.remove("lastDir");
+    }
+
+    settings.endGroup();
 }
 
 void GalleryWindow::updateStatusBar(const QString &msg){
