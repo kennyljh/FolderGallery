@@ -101,6 +101,8 @@ class GalleryWindow : public QMainWindow{
          */
         QTimer *cardRenderTimer;
 
+        IOManager *io;
+
         GUIUtil guiUtil;
 
         SessionManager *session = new SessionManager("Gallery View");

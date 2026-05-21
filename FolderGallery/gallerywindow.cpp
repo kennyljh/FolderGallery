@@ -197,7 +197,7 @@ void GalleryWindow::updateStatusBar(const QString &msg){
 
 void GalleryWindow::searchDirStarted(){
 
-    IOManager *io = new IOManager(this);
+    io = new IOManager(this);
 
     connect(io, &IOManager::IOFailure,
             this, &GalleryWindow::updateStatusBar);
