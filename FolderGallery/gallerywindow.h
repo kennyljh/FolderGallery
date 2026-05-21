@@ -19,6 +19,7 @@
 #include <QTimer>
 #include <QCloseEvent>
 #include <QUrl>
+#include <QPointer>
 #include "iomanager.h"
 #include "guiutil.h"
 #include "sessionmanager.h"
@@ -101,7 +102,7 @@ class GalleryWindow : public QMainWindow{
          */
         QTimer *cardRenderTimer;
 
-        IOManager *io;
+        QPointer<IOManager> io;
 
         GUIUtil guiUtil;
 

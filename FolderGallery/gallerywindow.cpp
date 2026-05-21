@@ -29,6 +29,7 @@
 #include <QSettings>
 #include <QDir>
 #include <QFileDialog>
+#include <QPointer>
 #include "iomanager.h"
 #include "directorycard.h"
 #include "guiutil.h"
@@ -367,6 +368,7 @@ void GalleryWindow::cardInsert(IOManager::folderBundle bundle, QPixmap pix,
                                             cardWidth,
                                             pix,
                                             galleryLWidget);
+    card->setAttribute(Qt::WA_DeleteOnClose);
 
     QListWidgetItem *item = new QListWidgetItem(galleryLWidget);
     item->setSizeHint(card->sizeHint());
@@ -469,6 +471,7 @@ void GalleryWindow::cardClicked(QListWidgetItem *item){
     if (widget){
 
         DirectoryCard *card = qobject_cast<DirectoryCard*>(widget);
+        card->setAttribute(Qt::WA_DeleteOnClose);
         if (card){
 
             qDebug() << "Clicked folder :" + card->getFolderInfo().baseName();
