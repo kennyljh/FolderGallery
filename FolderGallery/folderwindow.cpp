@@ -137,6 +137,13 @@ QMap<QString, QFileInfo> FolderWindow::getBundleToProcess(){
 
 void FolderWindow::cardReset(){
 
+    for (int i = 0; i < galleryLWidget->count(); i++){
+
+        QWidget *widget = galleryLWidget->itemWidget(galleryLWidget->item(i));
+        if (widget) delete widget;
+        delete galleryLWidget->takeItem(0);
+    }
+
     galleryLWidget->clear();
     session->reset();
 }

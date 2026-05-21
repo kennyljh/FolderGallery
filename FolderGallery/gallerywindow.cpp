@@ -145,6 +145,13 @@ QMap<QString, IOManager::folderBundle> GalleryWindow::getBundleToProcess(){
 
 void GalleryWindow::cardReset(){
 
+    for (int i = 0; i < galleryLWidget->count(); i++){
+
+        QWidget *widget = galleryLWidget->itemWidget(galleryLWidget->item(i));
+        if (widget) delete widget;
+        delete galleryLWidget->takeItem(0);
+    }
+
     galleryLWidget->clear();
     session->reset();
 }
@@ -368,7 +375,6 @@ void GalleryWindow::cardInsert(IOManager::folderBundle bundle, QPixmap pix,
                                             cardWidth,
                                             pix,
                                             galleryLWidget);
-    card->setAttribute(Qt::WA_DeleteOnClose);
 
     QListWidgetItem *item = new QListWidgetItem(galleryLWidget);
     item->setSizeHint(card->sizeHint());
@@ -466,12 +472,11 @@ void GalleryWindow::scrollBarValueChanged(int value){
 
 void GalleryWindow::cardClicked(QListWidgetItem *item){
 
-    QWidget *widget = galleryLWidget->itemWidget(item);
+    QPointer<QWidget> widget = galleryLWidget->itemWidget(item);
 
     if (widget){
 
-        DirectoryCard *card = qobject_cast<DirectoryCard*>(widget);
-        card->setAttribute(Qt::WA_DeleteOnClose);
+        QPointer<DirectoryCard> card = qobject_cast<DirectoryCard*>(widget);
         if (card){
 
             qDebug() << "Clicked folder :" + card->getFolderInfo().baseName();
@@ -486,8 +491,7 @@ void GalleryWindow::cardClicked(QListWidgetItem *item){
 
 void GalleryWindow::settingsButtonClicked(){
 
-    SettingsDialog *settings = new SettingsDialog(this);
-    settings->setAttribute(Qt::WA_DeleteOnClose);
+    QPointer<SettingsDialog> settings = new SettingsDialog(this);
     settings->exec();
 }
 
@@ -499,7 +503,7 @@ void GalleryWindow::fileExplorerButtonClicked(){
         currentDir = QDir::rootPath();
     }
 
-    QFileDialog *dialog = new QFileDialog(this);
+    QPointer<QFileDialog> dialog = new QFileDialog(this);
     dialog->setWindowTitle("Choose Directory");
     dialog->setDirectory(currentDir);
     dialog->setFileMode(QFileDialog::Directory);
@@ -524,12 +528,4 @@ void GalleryWindow::fileExplorerUrlSelected(const QUrl &url){
     currentDirLnEdt->setText(dir);
     searchDirStarted();
 }
-
-
-
-
-
-
-
-
 
