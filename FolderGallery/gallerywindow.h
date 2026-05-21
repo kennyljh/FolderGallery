@@ -18,6 +18,7 @@
 #include <QResizeEvent>
 #include <QTimer>
 #include <QCloseEvent>
+#include <QUrl>
 #include "iomanager.h"
 #include "guiutil.h"
 #include "sessionmanager.h"
@@ -146,7 +147,7 @@ class GalleryWindow : public QMainWindow{
 
         QFrame *topFrame;
         QHBoxLayout *topLayout;
-        QPushButton *folderPictureBtn;
+        QPushButton *fileExplorerBtn;
         QLineEdit *currentDirLnEdt;
         QPushButton *searchBtn;
         QComboBox *viewTypeCBox;
@@ -244,7 +245,24 @@ class GalleryWindow : public QMainWindow{
          */
         void cardClicked(QListWidgetItem *item);
 
+        /**
+         * @brief settingsButtonClicked - called when settings button
+         * is clicked and creates settingsDialog
+         */
         void settingsButtonClicked();
+
+        /**
+         * @brief fileExplorerButtonClicked - called when folder
+         * explorer button is clicked and creates fileDialog
+         */
+        void fileExplorerButtonClicked();
+
+        /**
+         * @brief fileExplorerUrlSelected - called when folder
+         * is chosen
+         * @param url
+         */
+        void fileExplorerUrlSelected(const QUrl &url);
 
     signals:
         /**

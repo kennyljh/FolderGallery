@@ -28,6 +28,7 @@
 #include <QCloseEvent>
 #include <QSettings>
 #include <QDir>
+#include <QFileDialog>
 #include "iomanager.h"
 #include "directorycard.h"
 #include "guiutil.h"
@@ -58,9 +59,11 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
         topFrame = new QFrame(centralFrame);
         topFrame->setFrameStyle(QFrame::StyledPanel | QFrame::Raised);
         topLayout = new QHBoxLayout(topFrame);
-            folderPictureBtn = new QPushButton(topFrame);
-            folderPictureBtn->setIcon(QIcon(":/icons/folder-light.svg"));
-            folderPictureBtn->setFixedHeight(28);
+            fileExplorerBtn = new QPushButton(topFrame);
+            fileExplorerBtn->setIcon(QIcon(":/icons/folder-light.svg"));
+            fileExplorerBtn->setFixedHeight(28);
+            connect(fileExplorerBtn, &QPushButton::clicked,
+                        this, &GalleryWindow::fileExplorerButtonClicked);
 
             currentDirLnEdt = new QLineEdit(topFrame);
             currentDirLnEdt->setPlaceholderText("Enter folder directory...");
@@ -89,7 +92,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
             connect(settingsBtn, &QPushButton::clicked,
                         this, &GalleryWindow::settingsButtonClicked);
 
-        topLayout->addWidget(folderPictureBtn);
+        topLayout->addWidget(fileExplorerBtn);
         topLayout->addWidget(currentDirLnEdt, 1);
         topLayout->addWidget(searchBtn);
         topLayout->addWidget(viewTypeCBox);
@@ -481,11 +484,43 @@ void GalleryWindow::cardClicked(QListWidgetItem *item){
 void GalleryWindow::settingsButtonClicked(){
 
     SettingsDialog *settings = new SettingsDialog(this);
+    settings->setAttribute(Qt::WA_DeleteOnClose);
     settings->exec();
 }
 
+void GalleryWindow::fileExplorerButtonClicked(){
 
+    QString currentDir = currentDirLnEdt->text();
 
+    if (currentDir.isEmpty() || !QDir(currentDir).exists()){
+        currentDir = QDir::rootPath();
+    }
+
+    QFileDialog *dialog = new QFileDialog(this);
+    dialog->setWindowTitle("Choose Directory");
+    dialog->setDirectory(currentDir);
+    dialog->setFileMode(QFileDialog::Directory);
+    dialog->setOptions(QFileDialog::ShowDirsOnly |
+                        QFileDialog::DontResolveSymlinks);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+
+    connect(dialog, &QFileDialog::urlSelected,
+                this, &GalleryWindow::fileExplorerUrlSelected);
+
+    dialog->exec();
+}
+
+void GalleryWindow::fileExplorerUrlSelected(const QUrl &url){
+
+    QString dir = url.toLocalFile();
+
+    if (url.isEmpty() || !QDir(dir).exists()){
+        statusBar()->showMessage("Directory does not exists");
+        return;
+    }
+    currentDirLnEdt->setText(dir);
+    searchDirStarted();
+}
 
 
 
