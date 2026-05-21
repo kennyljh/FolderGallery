@@ -56,7 +56,6 @@ DirectoryCard::DirectoryCard(QFileInfo &folderInfo, QFileInfoList &filesInfos,
 
         stackContainer = new QWidget(this);
         stackContainer->setFixedWidth(width);
-
             leftImageLabel = new QLabel(stackContainer);
             leftImageLabel->setHidden(true);
 
@@ -66,16 +65,15 @@ DirectoryCard::DirectoryCard(QFileInfo &folderInfo, QFileInfoList &filesInfos,
             rightImageLabel = new QLabel(stackContainer);
             rightImageLabel->setHidden(true);
 
-    imageSwapPrgBar = new QProgressBar(this);
-    imageSwapPrgBar->setRange(0, 100);
-    imageSwapPrgBar->setTextVisible(false);
-    imageSwapPrgBar->setFixedWidth(width);
-    imageSwapPrgBar->setFixedHeight(5);
-    imageSwapPrgBar->setContentsMargins(0, 0, 0, 0);
-    imageSwapPrgBar->setHidden(true);
+            imageSwapPrgBar = new QProgressBar(stackContainer);
+            imageSwapPrgBar->setRange(0, 100);
+            imageSwapPrgBar->setTextVisible(false);
+            imageSwapPrgBar->setFixedWidth(width);
+            imageSwapPrgBar->setFixedHeight(5);
+            imageSwapPrgBar->setContentsMargins(0, 0, 0, 0);
+            imageSwapPrgBar->setHidden(true);
 
     mainLayout->addWidget(stackContainer);
-    mainLayout->addWidget(imageSwapPrgBar, 0, Qt::AlignHCenter);
 }
 
 QFileInfo DirectoryCard::getFolderInfo(){
@@ -163,7 +161,8 @@ void DirectoryCard::processCardsAsync(){
             leftImageLabel->stackUnder(rightImageLabel);
 
             int fullWidth = mainLayout->contentsRect().width();
-            int fullHeight = mainLayout->contentsRect().height();
+            int fullHeight = mainLayout->contentsRect().height() -
+                                imageSwapPrgBar->contentsRect().height() * 2;
 
             int scaledWidth = leftImageLabel->contentsRect().width();
             int scaledHeight = leftImageLabel->contentsRect().height();
@@ -173,6 +172,8 @@ void DirectoryCard::processCardsAsync(){
                                    (fullHeight / 2 - scaledHeight / 2));
             rightImageLabel->move(fullWidth - scaledWidth,
                                   fullHeight - scaledHeight);
+            imageSwapPrgBar->move(0, mainLayout->contentsRect().height() -
+                                        imageSwapPrgBar->contentsRect().height());
 
             emit hoverCardViewProcessed();
         }, Qt::QueuedConnection);
