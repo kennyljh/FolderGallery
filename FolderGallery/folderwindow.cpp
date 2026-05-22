@@ -395,11 +395,11 @@ void FolderWindow::scrollBarValueChanged(int value){
 
 void FolderWindow::cardClicked(QListWidgetItem *item){
 
-    QWidget *widget = galleryLWidget->itemWidget(item);
+    QPointer<QWidget> widget = galleryLWidget->itemWidget(item);
 
     if (widget){
 
-        FileCard *card = qobject_cast<FileCard*>(widget);
+        QPointer<FileCard> card = qobject_cast<FileCard*>(widget);
         if (card){
 
             QFileInfo fileInfo = card->getFileInfo();

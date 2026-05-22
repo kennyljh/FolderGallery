@@ -29,7 +29,6 @@
 #include <QSettings>
 #include <QDir>
 #include <QFileDialog>
-#include <QPointer>
 #include "iomanager.h"
 #include "directorycard.h"
 #include "guiutil.h"
@@ -205,7 +204,7 @@ void GalleryWindow::updateStatusBar(const QString &msg){
 
 void GalleryWindow::searchDirStarted(){
 
-    io = new IOManager(this);
+    IOManager *io = new IOManager(this);
 
     connect(io, &IOManager::IOFailure,
             this, &GalleryWindow::updateStatusBar);
@@ -213,6 +212,8 @@ void GalleryWindow::searchDirStarted(){
             this, &GalleryWindow::updateStatusBar);
     connect(io, &IOManager::dirProcessDone,
             this, &GalleryWindow::processDirFinished);
+    connect(io, &IOManager::safeToDelete,
+            io, &QObject::deleteLater);
 
     io->processDirAsync(currentDirLnEdt->text());
 }
@@ -472,11 +473,11 @@ void GalleryWindow::scrollBarValueChanged(int value){
 
 void GalleryWindow::cardClicked(QListWidgetItem *item){
 
-    QPointer<QWidget> widget = galleryLWidget->itemWidget(item);
+    QWidget *widget = galleryLWidget->itemWidget(item);
 
     if (widget){
 
-        QPointer<DirectoryCard> card = qobject_cast<DirectoryCard*>(widget);
+        DirectoryCard *card = qobject_cast<DirectoryCard*>(widget);
         if (card){
 
             qDebug() << "Clicked folder :" + card->getFolderInfo().baseName();
@@ -491,7 +492,8 @@ void GalleryWindow::cardClicked(QListWidgetItem *item){
 
 void GalleryWindow::settingsButtonClicked(){
 
-    QPointer<SettingsDialog> settings = new SettingsDialog(this);
+    SettingsDialog *settings = new SettingsDialog(this);
+    settings->setAttribute(Qt::WA_DeleteOnClose);
     settings->exec();
 }
 
@@ -503,7 +505,7 @@ void GalleryWindow::fileExplorerButtonClicked(){
         currentDir = QDir::rootPath();
     }
 
-    QPointer<QFileDialog> dialog = new QFileDialog(this);
+    QFileDialog *dialog = new QFileDialog(this);
     dialog->setWindowTitle("Choose Directory");
     dialog->setDirectory(currentDir);
     dialog->setFileMode(QFileDialog::Directory);

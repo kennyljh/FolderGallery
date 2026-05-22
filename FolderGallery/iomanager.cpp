@@ -19,6 +19,7 @@ void IOManager::processDirAsync(const QString &absolutePath){
 
             QMetaObject::invokeMethod(this, [this](){
                 emit IOFailure("Directory does not exists.");
+                emit safeToDelete();
             }, Qt::QueuedConnection);
             return;
         }
@@ -68,7 +69,9 @@ void IOManager::processDirAsync(const QString &absolutePath){
         QMetaObject::invokeMethod(this, [this, namesToFolderBundles](){
 
             dirProcessDone(namesToFolderBundles);
-            emit IOSuccess("Found " + QString::number(namesToFolderBundles.keys().size()) + " folders.");
+            emit IOSuccess("Found " + QString::number(namesToFolderBundles.keys().size()) +
+                            " folders.");
+            emit safeToDelete();
         }, Qt::QueuedConnection);
     });
 }

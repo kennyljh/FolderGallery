@@ -4,16 +4,15 @@
 #include <QGraphicsOpacityEffect>
 #include <QPropertyAnimation>
 #include <QAbstractAnimation>
-#include <QPointer>
 
 GUIUtil::GUIUtil() {}
 
 void GUIUtil::applyWidgetFade(QWidget &widget, int duration){
 
-    QPointer<QGraphicsOpacityEffect> effect = new QGraphicsOpacityEffect(&widget);
+    QGraphicsOpacityEffect *effect = new QGraphicsOpacityEffect(&widget);
     widget.setGraphicsEffect(effect);
 
-    QPointer<QPropertyAnimation> fade = new QPropertyAnimation(effect, "opacity");
+    QPropertyAnimation *fade = new QPropertyAnimation(effect, "opacity");
     fade->setDuration(duration);
     fade->setStartValue(0.0);
     fade->setEndValue(1.0);
@@ -29,10 +28,10 @@ void GUIUtil::applyWidgetFade(QWidget &widget, int duration){
 
 void GUIUtil::applyPermanentWidgetFade(QWidget &widget, int duration, float fadeLimit){
 
-    QPointer<QGraphicsOpacityEffect> effect = new QGraphicsOpacityEffect(&widget);
+    QGraphicsOpacityEffect *effect = new QGraphicsOpacityEffect(&widget);
     widget.setGraphicsEffect(effect);
 
-    QPointer<QPropertyAnimation> fade = new QPropertyAnimation(effect, "opacity");
+    QPropertyAnimation *fade = new QPropertyAnimation(effect, "opacity");
     fade->setDuration(duration);
     fade->setStartValue(0.0);
     fade->setEndValue(fadeLimit);
@@ -49,7 +48,7 @@ void GUIUtil::populateCBox(QComboBox &cbox,
 
 void GUIUtil::applyProgressBarValueRise(QProgressBar &bar, int duration){
 
-    QPointer<QPropertyAnimation> rise = new QPropertyAnimation(&bar, "value");
+    QPropertyAnimation *rise = new QPropertyAnimation(&bar, "value");
     rise->setDuration(duration);
     rise->setStartValue(0);
     rise->setEndValue(100);

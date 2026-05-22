@@ -30,7 +30,6 @@ class IOManager : public QObject {
          * @param absolutePath
          */
         void processDirAsync(const QString &absolutePath);
-    private:
 
     signals:
         /**
@@ -42,9 +41,25 @@ class IOManager : public QObject {
         void dirProcessDone(const QMap<QString,
                             IOManager::folderBundle> &namesToFolderBundles);
 
+        /**
+         * @brief IOFailure - signals on io failure with desired
+         * message
+         * @param msg
+         */
         void IOFailure(const QString &msg);
 
+        /**
+         * @brief IOSuccess - signals on io success with desired
+         * message
+         * @param msg
+         */
         void IOSuccess(const QString &msg);
+
+        /**
+         * @brief safeToDelete - signals when the qobject is safe to
+         * delete
+         */
+        void safeToDelete();
 };
 
 #endif // IOMANAGER_H
