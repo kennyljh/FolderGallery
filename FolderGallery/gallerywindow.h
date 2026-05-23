@@ -19,6 +19,7 @@
 #include <QTimer>
 #include <QCloseEvent>
 #include <QUrl>
+#include <QLabel>
 #include "iomanager.h"
 #include "guiutil.h"
 #include "sessionmanager.h"

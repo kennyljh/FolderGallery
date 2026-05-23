@@ -1,5 +1,6 @@
 #include <QApplication>
 #include <QObject>
+#include <QIcon>
 #include "gallerywindow.h"
 #include "folderwindow.h"
 #include "iomanager.h"
@@ -7,6 +8,10 @@
 int main (int argc, char *argv[]) {
 
     QApplication app(argc, argv);
+
+    app.setApplicationName("FolderGallery");
+    app.setDesktopFileName("foldergallery");
+    app.setWindowIcon(QIcon(":/icons/logo.png"));
 
     GalleryWindow galleryWindow;
     galleryWindow.show();

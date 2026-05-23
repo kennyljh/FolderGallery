@@ -59,6 +59,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
         topFrame = new QFrame(centralFrame);
         topFrame->setFrameStyle(QFrame::StyledPanel | QFrame::Raised);
         topLayout = new QHBoxLayout(topFrame);
+
             fileExplorerBtn = new QPushButton(topFrame);
             fileExplorerBtn->setIcon(QIcon(":/icons/folder-light.svg"));
             fileExplorerBtn->setFixedHeight(28);
