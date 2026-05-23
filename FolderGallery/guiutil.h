@@ -48,6 +48,13 @@ class GUIUtil {
          * @param duration
          */
         void applyProgressBarValueRise(QProgressBar &bar, int duration);
+
+        /**
+         * @brief applyWidgetDropShadow - applies drop shadow effect
+         * to desired widget
+         * @param widget
+         */
+        void applyWidgetDropShadow(QWidget &widget);
 };
 
 #endif // GUIUTIL_H

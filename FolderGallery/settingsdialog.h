@@ -45,15 +45,30 @@ class SettingsDialog : public QDialog{
 
         QCheckBox *saveLastDirChkBox;
 
-       void readSettings();
+        /**
+         * @brief readSettings - reads application settings
+         */
+        void readSettings();
 
-       void showMessage(const QString msg);
+        void showMessage(const QString msg);
 
     private slots:
+        /**
+         * @brief writeSettings - writes application settings
+         */
         void writeSettings();
 
+        /**
+         * @brief defaultSettingsClicked - reset application
+         * settings to default
+         */
         void defaultSettingsClicked();
 
+        /**
+         * @brief requireApplicationRestart - informs user that
+         * an application restart is required for some changes
+         * to take effect
+         */
         void requireApplicationRestart();
 };
 

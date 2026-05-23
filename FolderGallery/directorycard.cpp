@@ -40,6 +40,7 @@ DirectoryCard::DirectoryCard(QFileInfo &folderInfo, QFileInfoList &filesInfos,
 
         imageLabel = new QLabel(this);
         imageLabel->setPixmap(pix.scaledToWidth(width, Qt::SmoothTransformation));
+        guiUtil.applyWidgetDropShadow(*imageLabel);
         hline = new QFrame(this);
         hline->setFrameStyle(QFrame::HLine | QFrame::Sunken);
         nameLabel = new QLabel(this);
@@ -191,6 +192,7 @@ void DirectoryCard::hideHoverCardView(){
 
     if (hoverCardViewLoaded){
         guiUtil.applyWidgetFade(*imageLabel, 300);
+        guiUtil.applyWidgetDropShadow(*imageLabel);
         guiUtil.applyWidgetFade(*hline, 300);
         guiUtil.applyWidgetFade(*nameLabel, 300);
     }
@@ -240,6 +242,7 @@ void DirectoryCard::showHoverCardView(){
 
     middleImageLabel->setHidden(false);
     guiUtil.applyWidgetFade(*middleImageLabel, 300);
+    guiUtil.applyWidgetDropShadow(*middleImageLabel);
 
     rightImageLabel->setHidden(false);
     guiUtil.applyPermanentWidgetFade(*rightImageLabel, 200, 0.5);

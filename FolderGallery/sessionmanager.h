@@ -36,6 +36,13 @@ class SessionManager{
 
         void setRenderStatus(bool status);
 
+        /**
+         * @brief incrementMaxCardsByRow - increases maxCards by
+         * the given row count x cardsPerRow. Result will not exceed
+         * given limit
+         * @param row
+         * @param limit
+         */
         void incrementMaxCardsByRow(int row, int limit);
 
     public:

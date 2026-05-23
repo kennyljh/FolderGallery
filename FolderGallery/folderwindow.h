@@ -133,6 +133,9 @@ class FolderWindow : public QMainWindow {
          */
         void processBundleFinished();
 
+        /**
+         * @brief readSettings - reads application settings
+         */
         void readSettings();
 
         QFrame *centralFrame;

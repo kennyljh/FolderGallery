@@ -18,6 +18,7 @@ FileCard::FileCard(QFileInfo &fileInfo, int &width,
     mainLayout->setAlignment(Qt::AlignHCenter);
         imageLabel = new QLabel(this);
         imageLabel->setPixmap(pix.scaledToWidth(width, Qt::SmoothTransformation));
+        guiUtil.applyWidgetDropShadow(*imageLabel);
         QFrame *hline = new QFrame(this);
         hline->setFrameStyle(QFrame::HLine | QFrame::Sunken);
         nameLabel = new QLabel(this);

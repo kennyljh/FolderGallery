@@ -86,6 +86,9 @@ class DirectoryCard : public QFrame{
          */
         void stopTimers();
 
+        /**
+         * @brief readSettings - reads application settings
+         */
         void readSettings();
 
         QFileInfo folderInfo;

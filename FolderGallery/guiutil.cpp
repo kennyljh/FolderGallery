@@ -4,6 +4,8 @@
 #include <QGraphicsOpacityEffect>
 #include <QPropertyAnimation>
 #include <QAbstractAnimation>
+#include <QGraphicsDropShadowEffect>
+#include <QColor>
 
 GUIUtil::GUIUtil() {}
 
@@ -59,4 +61,15 @@ void GUIUtil::applyProgressBarValueRise(QProgressBar &bar, int duration){
             bar.setGraphicsEffect(nullptr);
         }
     );
+}
+
+void GUIUtil::applyWidgetDropShadow(QWidget &widget){
+
+    QGraphicsDropShadowEffect *dropShadow = new QGraphicsDropShadowEffect(&widget);
+    dropShadow->setOffset(3, 3);
+    dropShadow->setBlurRadius(10);
+    dropShadow->setColor(QColor(20, 20, 20, 200));
+
+    widget.setGraphicsEffect(dropShadow);
+
 }
