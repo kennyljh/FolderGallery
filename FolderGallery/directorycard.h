@@ -33,6 +33,8 @@ class DirectoryCard : public QFrame{
          */
         float downsizeScale = 0.90;
 
+        int cardSwapTiming;
+
         /**
          * @brief hoverTimer - timer for detecting if mouse
          * is within card for long enough to initiate
@@ -83,6 +85,8 @@ class DirectoryCard : public QFrame{
          * DirectoryCard
          */
         void stopTimers();
+
+        void readSettings();
 
         QFileInfo folderInfo;
         QFileInfoList filesInfos;

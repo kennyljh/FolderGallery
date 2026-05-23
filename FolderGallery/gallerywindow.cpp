@@ -145,13 +145,6 @@ QMap<QString, IOManager::folderBundle> GalleryWindow::getBundleToProcess(){
 
 void GalleryWindow::cardReset(){
 
-    for (int i = 0; i < galleryLWidget->count(); i++){
-
-        QWidget *widget = galleryLWidget->itemWidget(galleryLWidget->item(i));
-        if (widget) delete widget;
-        delete galleryLWidget->takeItem(0);
-    }
-
     galleryLWidget->clear();
     session->reset();
 }
@@ -174,6 +167,18 @@ void GalleryWindow::readSettings(){
 
     if (!lastDir.isNull() && !lastDir.isEmpty() && QDir(lastDir).exists())
         currentDirLnEdt->setText(lastDir);
+
+    const int smallViewSize = settings.value("smallViewSize", 90).toInt();
+    iconSizeToVal.insert(viewTypes[0], smallViewSize);
+
+    const int mediumViewSize = settings.value("mediumViewSize", 135).toInt();
+    iconSizeToVal.insert(viewTypes[1], mediumViewSize);
+
+    const int largeViewSize = settings.value("largeViewSize", 210).toInt();
+    iconSizeToVal.insert(viewTypes[2], largeViewSize);
+
+    const int vLargeViewSize = settings.value("vLargeViewSize", 340).toInt();
+    iconSizeToVal.insert(viewTypes[3], vLargeViewSize);
 
     settings.endGroup();
 }

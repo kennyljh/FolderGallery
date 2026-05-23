@@ -133,6 +133,8 @@ class FolderWindow : public QMainWindow {
          */
         void processBundleFinished();
 
+        void readSettings();
+
         QFrame *centralFrame;
         QVBoxLayout *centralLayout;
 

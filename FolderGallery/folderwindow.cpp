@@ -26,6 +26,7 @@
 #include <QUrl>
 #include <QDesktopServices>
 #include <QPointer>
+#include <QSettings>
 #include "iomanager.h"
 #include "filecard.h"
 #include "guiutil.h"
@@ -113,6 +114,8 @@ FolderWindow::FolderWindow(IOManager::folderBundle bundle,
 
     setCentralWidget(centralFrame);
 
+    readSettings();
+
     processBundleAsync(bundle);
 }
 
@@ -135,14 +138,30 @@ QMap<QString, QFileInfo> FolderWindow::getBundleToProcess(){
     return namesToFileInfos;
 }
 
+void FolderWindow::readSettings(){
+
+    QSettings settings(QSettings::UserScope,
+                        "UseSoft",
+                        "Folder Gallery");
+
+    settings.beginGroup("SettingsDialog");
+
+    const int smallViewSize = settings.value("smallViewSize", 90).toInt();
+    iconSizeToVal.insert(viewTypes[0], smallViewSize);
+
+    const int mediumViewSize = settings.value("mediumViewSize", 135).toInt();
+    iconSizeToVal.insert(viewTypes[1], mediumViewSize);
+
+    const int largeViewSize = settings.value("largeViewSize", 210).toInt();
+    iconSizeToVal.insert(viewTypes[2], largeViewSize);
+
+    const int vLargeViewSize = settings.value("vLargeViewSize", 340).toInt();
+    iconSizeToVal.insert(viewTypes[3], vLargeViewSize);
+
+    settings.endGroup();
+}
+
 void FolderWindow::cardReset(){
-
-    for (int i = 0; i < galleryLWidget->count(); i++){
-
-        QWidget *widget = galleryLWidget->itemWidget(galleryLWidget->item(i));
-        if (widget) delete widget;
-        delete galleryLWidget->takeItem(0);
-    }
 
     galleryLWidget->clear();
     session->reset();

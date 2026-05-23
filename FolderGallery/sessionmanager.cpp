@@ -70,7 +70,7 @@ void SessionManager::setRenderStatus(bool status){
 
 void SessionManager::incrementMaxCardsByRow(int row, int limit){
 
-    int result = metadata.maxCards * row;
+    int result = metadata.maxCards + (row * metadata.cardsPerRow);
     if (result > limit){
         metadata.maxCards = limit;
         qDebug() << "MaxCards: " + QString::number(result) +

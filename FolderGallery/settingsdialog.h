@@ -7,6 +7,9 @@
 #include <QCheckBox>
 #include <QLabel>
 #include <QPushButton>
+#include <QLineEdit>
+#include <QStringList>
+#include <QGridLayout>
 
 class SettingsDialog : public QDialog{
     Q_OBJECT
@@ -15,15 +18,43 @@ class SettingsDialog : public QDialog{
 
     private:
         QVBoxLayout *mainLayout;
-        QCheckBox *saveLastDirChkBox;
+
+        QFrame *cardTimingFrame;
+        QHBoxLayout *cardTimingLayout;
+        QLabel *cardTimingLabel;
+        QLineEdit *cardTimingLnEdt;
+
+        QLabel *cardSizesLabel;
+        QFrame *cardSizesFrame;
+        QGridLayout *cardSizesLayout;
+        QLabel *smallLabel;
+        QLineEdit *smallLnEdt;
+        QLabel *mediumLabel;
+        QLineEdit *mediumLnEdt;
+        QLabel *largeLabel;
+        QLineEdit *largeLnEdt;
+        QLabel *vLargeLabel;
+        QLineEdit *vLargeLnEdt;
+
+        QLabel *messageLabel;
+
+        QFrame *buttonsFrame;
+        QHBoxLayout *buttonsLayout;
+        QPushButton *defaultSettingsBtn;
         QPushButton *saveSettingsBtn;
 
-        // todo - allow changing of ratios? card change timings?
+        QCheckBox *saveLastDirChkBox;
 
        void readSettings();
 
+       void showMessage(const QString msg);
+
     private slots:
         void writeSettings();
+
+        void defaultSettingsClicked();
+
+        void requireApplicationRestart();
 };
 
 #endif // SETTINGSDIALOG_H

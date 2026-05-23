@@ -14,6 +14,7 @@
 #include <QList>
 #include <QFileInfoList>
 #include <QFileInfo>
+#include <QSettings>
 
 DirectoryCard::DirectoryCard(QFileInfo &folderInfo, QFileInfoList &filesInfos,
                                 int &width, QPixmap &pix, QWidget *parent)
@@ -74,6 +75,8 @@ DirectoryCard::DirectoryCard(QFileInfo &folderInfo, QFileInfoList &filesInfos,
             imageSwapPrgBar->setHidden(true);
 
     mainLayout->addWidget(stackContainer);
+
+    readSettings();
 }
 
 QFileInfo DirectoryCard::getFolderInfo(){
@@ -205,6 +208,20 @@ void DirectoryCard::stopTimers(){
     rotateTimer->stop();
 }
 
+void DirectoryCard::readSettings(){
+
+    QSettings settings(QSettings::UserScope,
+                        "UseSoft",
+                        "Folder Gallery");
+
+    settings.beginGroup("SettingsDialog");
+
+    const int cardTiming = settings.value("cardTiming", 2500).toInt();
+    cardSwapTiming = cardTiming;
+
+    settings.endGroup();
+}
+
 void DirectoryCard::cardEntered(){
 
     qDebug() << "Entered card: " + getFolderInfo().baseName();
@@ -228,10 +245,10 @@ void DirectoryCard::showHoverCardView(){
     guiUtil.applyPermanentWidgetFade(*rightImageLabel, 200, 0.5);
 
     imageSwapPrgBar->setHidden(false);
-    guiUtil.applyProgressBarValueRise(*imageSwapPrgBar, 2500);
+    guiUtil.applyProgressBarValueRise(*imageSwapPrgBar, cardSwapTiming);
 
     hoverCardViewLoaded = true;
-    rotateTimer->start(2500);
+    rotateTimer->start(cardSwapTiming);
 }
 
 void DirectoryCard::cardViewRoundRobin(){
@@ -252,5 +269,5 @@ void DirectoryCard::cardViewSwap(QLabel &leftLabel, QLabel &middleLabel,
     rightLabel.setPixmap(tempPix);
     guiUtil.applyPermanentWidgetFade(*rightImageLabel, 0, 0.5);
 
-    guiUtil.applyProgressBarValueRise(*imageSwapPrgBar, 2500);
+    guiUtil.applyProgressBarValueRise(*imageSwapPrgBar, cardSwapTiming);
 }
