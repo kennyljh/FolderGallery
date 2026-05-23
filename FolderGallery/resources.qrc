@@ -1,13 +1,8 @@
 <RCC>
     <qresource prefix="/">
-        <file>icons/file-document-light.svg</file>
         <file>icons/folder-light.svg</file>
-        <file>icons/image-light.svg</file>
         <file>icons/search-light.svg</file>
         <file>icons/settings-light.svg</file>
         <file>icons/logo.png</file>
-        <file>icons/cross-square-light.svg</file>
-        <file>icons/expand-light.svg</file>
-        <file>icons/minus-light.svg</file>
     </qresource>
 </RCC>
