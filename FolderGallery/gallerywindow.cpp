@@ -144,6 +144,8 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
     setCentralWidget(centralFrame);
 
+    statusBar()->showMessage("Version 1.0");
+
     readSettings();
 }
 

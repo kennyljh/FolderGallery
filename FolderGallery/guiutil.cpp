@@ -6,7 +6,6 @@
 #include <QAbstractAnimation>
 #include <QGraphicsDropShadowEffect>
 #include <QColor>
-#include <QPointF>
 
 GUIUtil::GUIUtil() {}
 

@@ -12,6 +12,7 @@ int main (int argc, char *argv[]) {
     app.setApplicationName("FolderGallery");
     app.setDesktopFileName("foldergallery");
     app.setWindowIcon(QIcon(":/icons/logo.png"));
+    app.setApplicationVersion("1.0");
 
     GalleryWindow galleryWindow;
     galleryWindow.show();
