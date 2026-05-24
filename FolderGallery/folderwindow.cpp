@@ -37,6 +37,8 @@ FolderWindow::FolderWindow(IOManager::folderBundle bundle,
 
     resize(1280, 720);
 
+    setWindowTitle("FolderGallery - " + bundle.folderInfo.baseName());
+
     resizeTimer = new QTimer(this);
     resizeTimer->setSingleShot(true);
 
