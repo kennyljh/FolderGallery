@@ -63,19 +63,33 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
             fileExplorerBtn = new QPushButton(topFrame);
             fileExplorerBtn->setIcon(QIcon(":/icons/folder-light.svg"));
             fileExplorerBtn->setFixedHeight(28);
+            fileExplorerBtn->setToolTip("Choose Directory");
             connect(fileExplorerBtn, &QPushButton::clicked,
                         this, &GalleryWindow::fileExplorerButtonClicked);
 
             currentDirLnEdt = new QLineEdit(topFrame);
-            currentDirLnEdt->setPlaceholderText("Enter folder directory...");
+            currentDirLnEdt->setPlaceholderText("Enter Folder Directory");
             connect(currentDirLnEdt, &QLineEdit::returnPressed,
                         this, &GalleryWindow::searchDirStarted);
 
             searchBtn = new QPushButton(topFrame);
             searchBtn->setIcon(QIcon(":/icons/search-light.svg"));
+            searchBtn->setFixedHeight(28);
+            searchBtn->setToolTip("Search Directory");
             connect(searchBtn, &QPushButton::clicked,
                     this, &GalleryWindow::searchDirStarted);
-            searchBtn->setFixedHeight(28);
+
+            filterLnEdt = new QLineEdit(topFrame);
+            filterLnEdt->setPlaceholderText("Name Filter");
+            connect(filterLnEdt, &QLineEdit::returnPressed,
+                        this, &GalleryWindow::nameFilterStarted);
+
+            filterBtn = new QPushButton(topFrame);
+            filterBtn->setIcon(QIcon(":/icons/filter-light.svg"));
+            filterBtn->setFixedHeight(28);
+            filterBtn->setToolTip("Filter Current Directories");
+            connect(filterBtn, &QPushButton::clicked,
+                        this, &GalleryWindow::nameFilterStarted);
 
             viewTypeCBox = new QComboBox(topFrame);
             guiUtil.populateCBox(*viewTypeCBox, viewTypes, viewTypes[1]);
@@ -90,12 +104,21 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
             settingsBtn = new QPushButton(topFrame);
             settingsBtn->setIcon(QIcon(":/icons/settings-light.svg"));
             settingsBtn->setFixedHeight(28);
+            settingsBtn->setToolTip("Settings");
             connect(settingsBtn, &QPushButton::clicked,
                         this, &GalleryWindow::settingsButtonClicked);
 
         topLayout->addWidget(fileExplorerBtn);
         topLayout->addWidget(currentDirLnEdt, 1);
         topLayout->addWidget(searchBtn);
+        QFrame *vline1 = new QFrame(topFrame);
+        vline1->setFrameStyle(QFrame::VLine | QFrame::Sunken);
+        topLayout->addWidget(vline1);
+        topLayout->addWidget(filterLnEdt);
+        topLayout->addWidget(filterBtn);
+        QFrame *vline2 = new QFrame(topFrame);
+        vline2->setFrameStyle(QFrame::VLine | QFrame::Sunken);
+        topLayout->addWidget(vline2);
         topLayout->addWidget(viewTypeCBox);
         topLayout->addWidget(sortCBox);
         topLayout->addWidget(settingsBtn);
@@ -203,6 +226,28 @@ void GalleryWindow::writeSettings(){
     settings.endGroup();
 }
 
+void GalleryWindow::filterLWidgetByName(const QString &name){
+
+    if (session->getCardRenderStatus()){
+        qDebug() << "Can't filter during ongoing render";
+        return;
+    }
+
+    for (int row = galleryLWidget->count() - 1; row >= 0; row--){
+
+        QListWidgetItem *item = galleryLWidget->item(row);
+        QWidget *widget = galleryLWidget->itemWidget(item);
+
+        if (widget) {
+
+            DirectoryCard *card = qobject_cast<DirectoryCard *>(widget);
+
+            if (card && !card->getFolderInfo().baseName().contains(name, Qt::CaseInsensitive))
+                delete galleryLWidget->takeItem(row);
+        }
+    }
+}
+
 void GalleryWindow::updateStatusBar(const QString &msg){
 
     statusBar()->showMessage(msg);
@@ -221,6 +266,7 @@ void GalleryWindow::searchDirStarted(){
     connect(io, &IOManager::safeToDelete,
             io, &QObject::deleteLater);
 
+    filterLnEdt->clear();
     io->processDirAsync(currentDirLnEdt->text());
 }
 
@@ -535,5 +581,14 @@ void GalleryWindow::fileExplorerUrlSelected(const QUrl &url){
     }
     currentDirLnEdt->setText(dir);
     searchDirStarted();
+}
+
+void GalleryWindow::nameFilterStarted(){
+
+    if (filterLnEdt->text().isEmpty()){
+        qDebug() << "No filters";
+        return;
+    }
+    filterLWidgetByName(filterLnEdt->text());
 }
 

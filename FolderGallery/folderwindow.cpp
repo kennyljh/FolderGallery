@@ -75,7 +75,27 @@ FolderWindow::FolderWindow(IOManager::folderBundle bundle,
             dirLabel = new QLabel(topFrame);
             dirLabel->setText(bundle.folderInfo.baseName());
             dirLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+            dirLabel->setCursor(Qt::IBeamCursor);
             dirLabel->setStyleSheet("border-bottom: 1px solid #999999; border-radius: 0px");
+
+            refreshBtn = new QPushButton(topFrame);
+            refreshBtn->setIcon(QIcon(":/icons/refresh-light.svg"));
+            refreshBtn->setFixedHeight(28);
+            refreshBtn->setToolTip("Refresh");
+            connect(refreshBtn, &QPushButton::clicked,
+                        this, &FolderWindow::refreshButtonClicked);
+
+            filterLnEdt = new QLineEdit(topFrame);
+            filterLnEdt->setPlaceholderText("Name Filter");
+            connect(filterLnEdt, &QLineEdit::returnPressed,
+                        this, &FolderWindow::nameFilterStarted);
+
+            filterBtn = new QPushButton(topFrame);
+            filterBtn->setIcon(QIcon(":/icons/filter-light.svg"));
+            filterBtn->setFixedHeight(28);
+            filterBtn->setToolTip("Filter Current Directories");
+            connect(filterBtn, &QPushButton::clicked,
+                        this, &FolderWindow::nameFilterStarted);
 
             viewTypeCBox = new QComboBox(topFrame);
             guiUtil.populateCBox(*viewTypeCBox, viewTypes, viewTypes[1]);
@@ -90,6 +110,15 @@ FolderWindow::FolderWindow(IOManager::folderBundle bundle,
         topLayout->addWidget(openFolderBtn);
         topLayout->addWidget(vline);
         topLayout->addWidget(dirLabel, 1);
+        topLayout->addWidget(refreshBtn);
+        QFrame *vline1 = new QFrame(topFrame);
+        vline1->setFrameStyle(QFrame::VLine | QFrame::Sunken);
+        topLayout->addWidget(vline1);
+        topLayout->addWidget(filterLnEdt);
+        topLayout->addWidget(filterBtn);
+        QFrame *vline2 = new QFrame(topFrame);
+        vline2->setFrameStyle(QFrame::VLine | QFrame::Sunken);
+        topLayout->addWidget(vline2);
         topLayout->addWidget(viewTypeCBox);
         topLayout->addWidget(sortCBox);
 
@@ -138,29 +167,6 @@ QMap<QString, QFileInfo> FolderWindow::getBundleToProcess(){
     return namesToFileInfos;
 }
 
-void FolderWindow::readSettings(){
-
-    QSettings settings(QSettings::UserScope,
-                        "UseSoft",
-                        "Folder Gallery");
-
-    settings.beginGroup("SettingsDialog");
-
-    const int smallViewSize = settings.value("smallViewSize", 90).toInt();
-    iconSizeToVal.insert(viewTypes[0], smallViewSize);
-
-    const int mediumViewSize = settings.value("mediumViewSize", 135).toInt();
-    iconSizeToVal.insert(viewTypes[1], mediumViewSize);
-
-    const int largeViewSize = settings.value("largeViewSize", 210).toInt();
-    iconSizeToVal.insert(viewTypes[2], largeViewSize);
-
-    const int vLargeViewSize = settings.value("vLargeViewSize", 340).toInt();
-    iconSizeToVal.insert(viewTypes[3], vLargeViewSize);
-
-    settings.endGroup();
-}
-
 void FolderWindow::cardReset(){
 
     galleryLWidget->clear();
@@ -192,6 +198,52 @@ void FolderWindow::processBundleAsync(const IOManager::folderBundle &bundle){
 void FolderWindow::processBundleFinished(){
 
     sortTypeChanged(sortCBox->currentIndex());
+}
+
+
+void FolderWindow::readSettings(){
+
+    QSettings settings(QSettings::UserScope,
+                        "UseSoft",
+                        "Folder Gallery");
+
+    settings.beginGroup("SettingsDialog");
+
+    const int smallViewSize = settings.value("smallViewSize", 90).toInt();
+    iconSizeToVal.insert(viewTypes[0], smallViewSize);
+
+    const int mediumViewSize = settings.value("mediumViewSize", 135).toInt();
+    iconSizeToVal.insert(viewTypes[1], mediumViewSize);
+
+    const int largeViewSize = settings.value("largeViewSize", 210).toInt();
+    iconSizeToVal.insert(viewTypes[2], largeViewSize);
+
+    const int vLargeViewSize = settings.value("vLargeViewSize", 340).toInt();
+    iconSizeToVal.insert(viewTypes[3], vLargeViewSize);
+
+    settings.endGroup();
+}
+
+void FolderWindow::filterLWidgetByName(const QString &name){
+
+    if (session->getCardRenderStatus()){
+        qDebug() << "Can't filter during ongoing render";
+        return;
+    }
+
+    for (int row = galleryLWidget->count() - 1; row >= 0; row--){
+
+        QListWidgetItem *item = galleryLWidget->item(row);
+        QWidget *widget = galleryLWidget->itemWidget(item);
+
+        if (widget) {
+
+            FileCard *card = qobject_cast<FileCard *>(widget);
+
+            if (card && !card->getFileInfo().baseName().contains(name, Qt::CaseInsensitive))
+                delete galleryLWidget->takeItem(row);
+        }
+    }
 }
 
 void FolderWindow::updateStatusBar(const QString &msg){
@@ -438,3 +490,17 @@ void FolderWindow::folderButtonClicked(){
     QDesktopServices::openUrl(QUrl::fromLocalFile(namesToFileInfos.first().absolutePath()));
 }
 
+void FolderWindow::nameFilterStarted(){
+
+    if (filterLnEdt->text().isEmpty()){
+        qDebug() << "No filters";
+        return;
+    }
+    filterLWidgetByName(filterLnEdt->text());
+}
+
+void FolderWindow::refreshButtonClicked(){
+
+    filterLnEdt->clear();
+    sortTypeChanged(sortCBox->currentIndex());
+}

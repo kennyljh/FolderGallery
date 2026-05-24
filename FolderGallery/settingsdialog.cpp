@@ -10,6 +10,7 @@
 #include <QGridLayout>
 #include <QIntValidator>
 #include <QFont>
+#include <QMoveEvent>
 
 SettingsDialog::SettingsDialog(QWidget *parent) : QDialog(parent) {
 
@@ -134,7 +135,7 @@ void SettingsDialog::readSettings(){
     settings.endGroup();
 }
 
-void SettingsDialog::showMessage(const QString msg){
+void SettingsDialog::showMessage(const QString &msg){
 
     messageLabel->setText(msg);
     messageLabel->setHidden(false);

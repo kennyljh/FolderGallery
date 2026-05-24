@@ -138,6 +138,8 @@ class FolderWindow : public QMainWindow {
          */
         void readSettings();
 
+        void filterLWidgetByName(const QString &name);
+
         QFrame *centralFrame;
         QVBoxLayout *centralLayout;
 
@@ -145,6 +147,9 @@ class FolderWindow : public QMainWindow {
         QHBoxLayout *topLayout;
         QPushButton *openFolderBtn;
         QLabel *dirLabel;
+        QPushButton *refreshBtn;
+        QLineEdit *filterLnEdt;
+        QPushButton *filterBtn;
         QComboBox *viewTypeCBox;
         QComboBox *sortCBox;
 
@@ -221,6 +226,10 @@ class FolderWindow : public QMainWindow {
         void cardClicked(QListWidgetItem *item);
 
         void folderButtonClicked();
+
+        void nameFilterStarted();
+
+        void refreshButtonClicked();
 
     signals:
         /**

@@ -4,5 +4,7 @@
         <file>icons/search-light.svg</file>
         <file>icons/settings-light.svg</file>
         <file>icons/logo.png</file>
+        <file>icons/filter-light.svg</file>
+        <file>icons/refresh-light.svg</file>
     </qresource>
 </RCC>

@@ -143,6 +143,8 @@ class GalleryWindow : public QMainWindow{
          */
         void writeSettings();
 
+        void filterLWidgetByName(const QString &name);
+
         QFrame *centralFrame;
         QVBoxLayout *centralLayout;
 
@@ -151,6 +153,8 @@ class GalleryWindow : public QMainWindow{
         QPushButton *fileExplorerBtn;
         QLineEdit *currentDirLnEdt;
         QPushButton *searchBtn;
+        QLineEdit *filterLnEdt;
+        QPushButton *filterBtn;
         QComboBox *viewTypeCBox;
         QComboBox *sortCBox;
         QPushButton *settingsBtn;
@@ -264,6 +268,8 @@ class GalleryWindow : public QMainWindow{
          * @param url
          */
         void fileExplorerUrlSelected(const QUrl &url);
+
+        void nameFilterStarted();
 
     signals:
         /**

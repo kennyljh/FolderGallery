@@ -10,6 +10,7 @@
 #include <QLineEdit>
 #include <QStringList>
 #include <QGridLayout>
+#include <QMoveEvent>
 
 class SettingsDialog : public QDialog{
     Q_OBJECT
@@ -50,7 +51,7 @@ class SettingsDialog : public QDialog{
          */
         void readSettings();
 
-        void showMessage(const QString msg);
+        void showMessage(const QString &msg);
 
     private slots:
         /**
