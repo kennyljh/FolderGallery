@@ -517,7 +517,7 @@ void GalleryWindow::scrollBarValueChanged(int value){
         if (value / scrollBarMax < 0.7) return;
 
         qDebug() << "Scrollbar threshold reached";
-        session->increaseMaxCards(2, getBundleToProcess().keys().size());
+        session->increaseMaxCards(3, getBundleToProcess().keys().size());
 
         processFoldersAsync(continueRender);
     }
