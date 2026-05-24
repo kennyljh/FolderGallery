@@ -22,10 +22,9 @@ int main (int argc, char *argv[]) {
      * for file rendering
      **/
     QObject::connect(&galleryWindow, &GalleryWindow::folderChosen,
-                        [&galleryWindow](const IOManager::folderBundle &bundle){
+                        [](const IOManager::folderBundle &bundle){
 
-        FolderWindow *folderWindow = new FolderWindow(bundle, &galleryWindow);
-        folderWindow->setAttribute(Qt::WA_DeleteOnClose);
+        FolderWindow *folderWindow = new FolderWindow(bundle);
         folderWindow->show();
     });
 
