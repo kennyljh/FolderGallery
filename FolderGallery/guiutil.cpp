@@ -92,14 +92,14 @@ void GUIUtil::applyWidgetFadeDropShadow(QWidget &widget, int duration){
 
             QGraphicsDropShadowEffect *dropShadow = new QGraphicsDropShadowEffect(&widget);
             dropShadow->setBlurRadius(10);
-            dropShadow->setOffset(0, 0);
-            dropShadow->setColor(QColor(20, 20, 20, 200));
+            dropShadow->setOffset(3, 3);
+            dropShadow->setColor(QColor(20, 20, 20, 0));
             widget.setGraphicsEffect(dropShadow);
 
-            QPropertyAnimation *offset = new QPropertyAnimation(dropShadow, "offset");
-            offset->setDuration(200);
-            offset->setStartValue(QPointF(0.0, 0.0));
-            offset->setEndValue(QPointF(3.0, 3.0));
+            QPropertyAnimation *offset = new QPropertyAnimation(dropShadow, "color");
+            offset->setDuration(250);
+            offset->setStartValue(QColor(20, 20, 20, 0));
+            offset->setEndValue(QColor(20, 20, 20, 200));
             offset->setEasingCurve(QEasingCurve::InOutQuad);
             offset->start(QAbstractAnimation::KeepWhenStopped);
         }
