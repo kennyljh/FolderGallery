@@ -6,6 +6,7 @@
 #include <QAbstractAnimation>
 #include <QGraphicsDropShadowEffect>
 #include <QColor>
+#include <QPointF>
 
 GUIUtil::GUIUtil() {}
 
@@ -71,5 +72,36 @@ void GUIUtil::applyWidgetDropShadow(QWidget &widget){
     dropShadow->setColor(QColor(20, 20, 20, 200));
 
     widget.setGraphicsEffect(dropShadow);
+}
 
+void GUIUtil::applyWidgetFadeDropShadow(QWidget &widget, int duration){
+
+    QGraphicsOpacityEffect *effect = new QGraphicsOpacityEffect(&widget);
+    widget.setGraphicsEffect(effect);
+
+    QPropertyAnimation *fade = new QPropertyAnimation(effect, "opacity");
+    fade->setDuration(duration);
+    fade->setStartValue(0.0);
+    fade->setEndValue(1.0);
+    fade->setEasingCurve(QEasingCurve::InOutQuad);
+    fade->start(QAbstractAnimation::DeleteWhenStopped);
+
+    QAbstractAnimation::connect(fade, &QPropertyAnimation::finished,
+        [&widget](){
+            widget.setGraphicsEffect(nullptr);
+
+            QGraphicsDropShadowEffect *dropShadow = new QGraphicsDropShadowEffect(&widget);
+            dropShadow->setBlurRadius(10);
+            dropShadow->setOffset(0, 0);
+            dropShadow->setColor(QColor(20, 20, 20, 200));
+            widget.setGraphicsEffect(dropShadow);
+
+            QPropertyAnimation *offset = new QPropertyAnimation(dropShadow, "offset");
+            offset->setDuration(200);
+            offset->setStartValue(QPointF(0.0, 0.0));
+            offset->setEndValue(QPointF(3.0, 3.0));
+            offset->setEasingCurve(QEasingCurve::InOutQuad);
+            offset->start(QAbstractAnimation::KeepWhenStopped);
+        }
+    );
 }

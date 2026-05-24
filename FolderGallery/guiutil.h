@@ -55,6 +55,14 @@ class GUIUtil {
          * @param widget
          */
         void applyWidgetDropShadow(QWidget &widget);
+
+        /**
+         * @brief applyWidgetFadeDropShadow - applies widget fade for given
+         * duration, followed by drop shadow
+         * @param widget
+         * @param duration
+         */
+        void applyWidgetFadeDropShadow(QWidget &widget, int duration);
 };
 
 #endif // GUIUTIL_H

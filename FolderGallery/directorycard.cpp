@@ -191,8 +191,7 @@ void DirectoryCard::hideHoverCardView(){
     nameLabel->setHidden(false);
 
     if (hoverCardViewLoaded){
-        guiUtil.applyWidgetFade(*imageLabel, 300);
-        guiUtil.applyWidgetDropShadow(*imageLabel);
+        guiUtil.applyWidgetFadeDropShadow(*imageLabel, 300);
         guiUtil.applyWidgetFade(*hline, 300);
         guiUtil.applyWidgetFade(*nameLabel, 300);
     }
@@ -241,8 +240,7 @@ void DirectoryCard::showHoverCardView(){
     guiUtil.applyPermanentWidgetFade(*leftImageLabel, 200, 0.5);
 
     middleImageLabel->setHidden(false);
-    guiUtil.applyWidgetFade(*middleImageLabel, 300);
-    guiUtil.applyWidgetDropShadow(*middleImageLabel);
+    guiUtil.applyWidgetFadeDropShadow(*middleImageLabel, 200);
 
     rightImageLabel->setHidden(false);
     guiUtil.applyPermanentWidgetFade(*rightImageLabel, 200, 0.5);
