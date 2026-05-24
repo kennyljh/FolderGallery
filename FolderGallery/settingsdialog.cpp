@@ -25,6 +25,8 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog(parent) {
             cardTimingLnEdt = new QLineEdit(cardTimingFrame);
             QIntValidator *timeValidator = new QIntValidator(100, INT_MAX, cardTimingLnEdt);
             cardTimingLnEdt->setValidator(timeValidator);
+            connect(cardTimingLnEdt, &QLineEdit::textEdited,
+                        this, &SettingsDialog::requireApplicationRestart);
 
         cardTimingLayout->addWidget(cardTimingLabel);
         cardTimingLayout->addWidget(cardTimingLnEdt);

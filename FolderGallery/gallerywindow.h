@@ -143,6 +143,11 @@ class GalleryWindow : public QMainWindow{
          */
         void writeSettings();
 
+        /**
+         * @brief filterLWidgetByName - filters rendered QListWidget items
+         * by name
+         * @param name
+         */
         void filterLWidgetByName(const QString &name);
 
         QFrame *centralFrame;
@@ -269,6 +274,10 @@ class GalleryWindow : public QMainWindow{
          */
         void fileExplorerUrlSelected(const QUrl &url);
 
+        /**
+         * @brief nameFilterStarted - retrieve name filter for
+         * processing
+         */
         void nameFilterStarted();
 
     signals:

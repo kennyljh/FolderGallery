@@ -22,8 +22,17 @@ class DirectoryCard : public QFrame{
         explicit DirectoryCard(QFileInfo &folderInfo, QFileInfoList &filesInfos,
                                 int &width, QPixmap &pix, QWidget *parent);
 
+        /**
+         * @brief getFolderInfo - retrieves QFileInfo for folder
+         * @return
+         */
         QFileInfo getFolderInfo();
 
+        /**
+         * @brief getFilesInfo - retrieves QFileInfoList for
+         * files
+         * @return
+         */
         QFileInfoList getFilesInfo();
 
     private:
@@ -33,6 +42,10 @@ class DirectoryCard : public QFrame{
          */
         float downsizeScale = 0.90;
 
+        /**
+         * @brief cardSwapTiming - time interval between each
+         * card swap in ms
+         */
         int cardSwapTiming;
 
         /**

@@ -138,6 +138,11 @@ class FolderWindow : public QMainWindow {
          */
         void readSettings();
 
+        /**
+         * @brief filterLWidgetByName - filters rendered QListWidget
+         * items by name filter
+         * @param name
+         */
         void filterLWidgetByName(const QString &name);
 
         QFrame *centralFrame;
@@ -223,12 +228,28 @@ class FolderWindow : public QMainWindow {
          */
         void scrollBarValueChanged(int value);
 
+        /**
+         * @brief cardClicked - opens selected picture in
+         * QListWidgetItem with default photo viewer
+         * @param item
+         */
         void cardClicked(QListWidgetItem *item);
 
+        /**
+         * @brief folderButtonClicked - opens folder for
+         * current files in OS's file system GUI
+         */
         void folderButtonClicked();
 
+        /**
+         * @brief nameFilterStarted - retrieves current name
+         * filter for processing
+         */
         void nameFilterStarted();
 
+        /**
+         * @brief refreshButtonClicked - card re-render triggered
+         */
         void refreshButtonClicked();
 
     signals:

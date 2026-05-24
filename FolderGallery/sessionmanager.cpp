@@ -129,13 +129,3 @@ void SessionManager::updateRenderStatus(bool status){
 void SessionManager::increaseMaxCards(int rowIncrease, int cardLimit){
     incrementMaxCardsByRow(rowIncrease, cardLimit);
 }
-
-
-
-
-
-
-
-
-
-

@@ -51,6 +51,11 @@ class SettingsDialog : public QDialog{
          */
         void readSettings();
 
+        /**
+         * @brief showMessage - sets QLabel to visible to
+         * show desired message
+         * @param msg
+         */
         void showMessage(const QString &msg);
 
     private slots:
@@ -74,9 +79,3 @@ class SettingsDialog : public QDialog{
 };
 
 #endif // SETTINGSDIALOG_H
-
-
-
-
-
-
