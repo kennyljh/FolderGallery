@@ -40,10 +40,10 @@ void SessionManager::generateSession(QSize windowSize, int cardWidth,
     // account for margins of directory cards
     metadata.cardsPerRow = windowSize.width() / (cardWidth + 10);
     // account for QLabel of directory cards
-    int rowsToDisplay = windowSize.height() / ((cardWidth + 30) * 1.414);
+    int rowsToDisplay = windowSize.height() / ((cardWidth) * 1.414);
     // to give the illusion that more images are loaded beyond the window
     // height but not the entirety
-    rowsToDisplay += 2;
+    rowsToDisplay += 3;
     metadata.maxCards = metadata.cardsPerRow * rowsToDisplay;
 
     if (metadata.maxCards > cardLimit) metadata.maxCards = cardLimit;
