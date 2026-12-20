@@ -9,4 +9,5 @@ HEADERS += \
     folderprocessor.h
 
 SOURCES += \
-    folderprocessor.cpp
+    folderprocessor.cpp \
+    main.cpp

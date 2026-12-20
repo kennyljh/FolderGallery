@@ -1,7 +1,6 @@
 #ifndef FOLDERPROCESSOR_H
 #define FOLDERPROCESSOR_H
 
-#include <QObject>
 #include <QFileInfo>
 #include <QFileInfoList>
 #include <QMap>
