@@ -7,41 +7,77 @@
 #include <QFileInfo>
 #include <QMap>
 #include <QImageReader>
+#include <QMetaObject>
 
 FolderProcessor::FolderProcessor(QWidget *parent) : QObject(parent) {}
 
-/**
- * @brief FolderProcessor::processDirAsync - processes the given dir for folders and their
- * respective files (images)
- * @param dir
- */
 void FolderProcessor::processDirAsync(const QString dir){
 
-    QDir qdir(dir);
-    QFileInfoList folders = qdir.entryInfoList(QDir::AllDirs | QDir::NoDotAndDotDot);
+    QThreadPool::globalInstance()->start([this, dir](){
 
-    QMap<QString, FolderProcessor::folderMetadata> folderNamesToMetadata;
+        QDir qdir(dir);
 
-    QStringList formats;
-    for (QByteArray format : QImageReader::supportedImageFormats()) {
-        formats.append("*." + QString::fromLatin1(format));
-    }
+        if (!qdir.exists()) {
 
-    for (QFileInfo folder : folders){
+            QMetaObject::invokeMethod(this, [this](){
 
-        qDebug() << "Found folder" << folder.fileName() << "in" << folder.absoluteFilePath();
-
-        QDir fdir(folder.absoluteFilePath());
-        QFileInfoList files = fdir.entryInfoList(formats, QDir::Files, QDir::Name);
-
-        for (QFileInfo file : files) {
-
-            qDebug() << "Found file" << file.fileName();
+                emit failure("Directory does not exists.");
+            }, Qt::QueuedConnection);
+            return;
         }
 
-        folderMetadata metadata;
-        metadata.folderMeta = folder;
-        metadata.filesMeta = files;
-        folderNamesToMetadata.insert(folder.fileName(), metadata);
-    }
+        QStringList formats;
+        for (QByteArray format : QImageReader::supportedImageFormats()) {
+            formats.append("*." + QString::fromLatin1(format));
+        }
+
+        QFileInfoList folders = qdir.entryInfoList(QDir::AllDirs | QDir::NoDotAndDotDot);
+        QMap<QString, FolderProcessor::folderMetadata> folderNamesToMetadata;
+
+        for (QFileInfo folder : folders){
+
+            qDebug() << "Found folder" << folder.fileName() << "in" << folder.absoluteFilePath();
+
+            QDir fdir(folder.absoluteFilePath());
+            QFileInfoList files = fdir.entryInfoList(formats, QDir::Files, QDir::Name);
+
+            for (QFileInfo file : files) {
+
+                qDebug() << "Found file" << file.fileName();
+            }
+
+            folderMetadata metadata;
+            metadata.folderMeta = folder;
+            metadata.filesMeta = files;
+            folderNamesToMetadata.insert(folder.fileName(), metadata);
+        }
+
+        if (!folderNamesToMetadata.empty()){
+
+            QMetaObject::invokeMethod(this, [this, folderNamesToMetadata](){
+
+                emit dirProcessDone(folderNamesToMetadata);
+                emit success("Found " + QString::number(folderNamesToMetadata.size()) + " folders.");
+            }, Qt::QueuedConnection);
+        }
+        else {
+
+            QMetaObject::invokeMethod(this, [this](){
+
+                emit failure("No folders found.");
+            }, Qt::QueuedConnection);
+        }
+    });
 }
+
+
+
+
+
+
+
+
+
+
+
+

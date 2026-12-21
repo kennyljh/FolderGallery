@@ -14,20 +14,31 @@ class FolderProcessor : public QObject {
     public:
         explicit FolderProcessor(QWidget *parent = nullptr);
 
+        /**
+         * @brief The folderMetadata class - contains metadata of the folder and metadata
+         * of all files within it
+         */
         struct folderMetadata {
             QFileInfo folderMeta;
             QFileInfoList filesMeta;
         };
 
+        /**
+         * @brief processDirAsync - processes the given directory for folderMetadata
+         * @param dir - given directory
+         */
         void processDirAsync(const QString dir);
 
     signals:
+        /**
+         * @brief dirProcessDone - emitted by processDirAsync on success
+         * @param folderNamesToMetadata - pased by the signal
+         */
         void dirProcessDone(const QMap<QString,
                             FolderProcessor::folderMetadata> &folderNamesToMetadata);
 
         void success(const QString msg);
         void failure(const QString msg);
-        void canDelete();
 };
 
 #endif // FOLDERPROCESSOR_H
