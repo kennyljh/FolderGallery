@@ -18,6 +18,16 @@ class GalleryWindow : public QMainWindow {
         QPushButton *settingsBtn;
 
         QListWidget *foldersLstWdgt;
+
+    private slots:
+        void searchDir();
+
+        /**
+         * @brief showMessage - shows msg on status bar
+         * @param msg - given msg
+         */
+        void showMessage(const QString msg);
+
 };
 
 #endif // GALLERYWINDOW_H

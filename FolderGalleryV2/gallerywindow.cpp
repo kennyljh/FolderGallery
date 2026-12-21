@@ -1,4 +1,5 @@
 #include "gallerywindow.h"
+#include "folderprocessor.h"
 
 #include <QWidget>
 #include <QPushButton>
@@ -7,6 +8,7 @@
 #include <QHBoxLayout>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QStatusBar>
 
 GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
@@ -25,9 +27,13 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
             currentDirLnEdt = new QLineEdit(topBarFrame);
             currentDirLnEdt->setPlaceholderText("No directory selected");
+            connect(currentDirLnEdt, &QLineEdit::returnPressed,
+                this, &GalleryWindow::searchDir);
 
             searchBtn = new QPushButton(QIcon(":/icons/search-light.svg"), "", mainFrame);
             searchBtn->setToolTip("Search Directory");
+            connect(searchBtn, &QPushButton::clicked,
+                this, &GalleryWindow::searchDir);
 
             QFrame *vline = new QFrame(topBarFrame);
             vline->setFrameStyle(QFrame::VLine | QFrame::Sunken);
@@ -65,4 +71,38 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
     mainLayout->addWidget(galleryFrame, 1);
 
     setCentralWidget(mainFrame);
+    statusBar()->showMessage("No Directory Selected.");
 }
+
+void GalleryWindow::searchDir() {
+
+    FolderProcessor *processor = new FolderProcessor();
+
+    connect(processor, &FolderProcessor::canDelete,
+                processor, &FolderProcessor::deleteLater);
+    connect(processor, &FolderProcessor::success,
+                this, &GalleryWindow::showMessage);
+    connect(processor, &FolderProcessor::failure,
+                this, &GalleryWindow::showMessage);
+
+    processor->processDirAsync(currentDirLnEdt->text());
+}
+
+void GalleryWindow::showMessage(const QString msg) {
+
+    statusBar()->showMessage(msg);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+

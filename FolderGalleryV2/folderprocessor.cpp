@@ -17,7 +17,7 @@ void FolderProcessor::processDirAsync(const QString dir){
 
         QDir qdir(dir);
 
-        if (!qdir.exists()) {
+        if (dir.isEmpty() || !qdir.exists()) {
 
             QMetaObject::invokeMethod(this, [this](){
 
@@ -58,6 +58,7 @@ void FolderProcessor::processDirAsync(const QString dir){
 
                 emit dirProcessDone(folderNamesToMetadata);
                 emit success("Found " + QString::number(folderNamesToMetadata.size()) + " folders.");
+                emit canDelete();
             }, Qt::QueuedConnection);
         }
         else {

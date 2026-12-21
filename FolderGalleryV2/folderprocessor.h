@@ -39,6 +39,11 @@ class FolderProcessor : public QObject {
 
         void success(const QString msg);
         void failure(const QString msg);
+
+        /**
+         * @brief canDelete - emitted when processor is safe for deletion
+         */
+        void canDelete();
 };
 
 #endif // FOLDERPROCESSOR_H
