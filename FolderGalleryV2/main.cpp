@@ -1,8 +1,14 @@
-#include <QDir>
-#include "folderprocessor.h"
+#include <QApplication>
+
+#include "gallerywindow.h"
 
 int main (int argc, char *argv[]) {
 
-    FolderProcessor processor;
-    processor.processDirAsync(QString("C:\\Qt"));
+    QApplication app(argc, argv);
+    app.setApplicationName("FolderGallery");
+
+    GalleryWindow galleryWindow;
+    galleryWindow.show();
+
+    return app.exec();
 }

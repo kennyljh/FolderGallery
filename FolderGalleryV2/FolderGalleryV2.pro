@@ -25,3 +25,6 @@ SOURCES += \
     main.cpp \
     settingsdialog.cpp \
     viewchangedialog.cpp
+
+RESOURCES += \
+    resources.qrc
