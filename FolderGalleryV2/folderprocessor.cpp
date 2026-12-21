@@ -10,6 +10,11 @@
 
 FolderProcessor::FolderProcessor(QWidget *parent) : QObject(parent) {}
 
+/**
+ * @brief FolderProcessor::processDirAsync - processes the given dir for folders and their
+ * respective files (images)
+ * @param dir
+ */
 void FolderProcessor::processDirAsync(const QString dir){
 
     QDir qdir(dir);
@@ -33,5 +38,10 @@ void FolderProcessor::processDirAsync(const QString dir){
 
             qDebug() << "Found file" << file.fileName();
         }
+
+        folderMetadata metadata;
+        metadata.folderMeta = folder;
+        metadata.filesMeta = files;
+        folderNamesToMetadata.insert(folder.fileName(), metadata);
     }
 }
