@@ -20,10 +20,14 @@ class GalleryWindow : public QMainWindow {
         QListWidget *foldersLstWdgt;
 
     private slots:
+        /**
+         * @brief searchDir - called when directory search is initiated
+         */
         void searchDir();
 
         /**
-         * @brief showMessage - shows msg on status bar
+         * @brief showMessage - called when a message is to be shown on
+         * the status bar
          * @param msg - given msg
          */
         void showMessage(const QString msg);

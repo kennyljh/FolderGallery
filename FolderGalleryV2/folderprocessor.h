@@ -37,7 +37,16 @@ class FolderProcessor : public QObject {
         void dirProcessDone(const QMap<QString,
                             FolderProcessor::folderMetadata> &folderNamesToMetadata);
 
+        /**
+         * @brief success - emitted on processing success
+         * @param msg - message to send
+         */
         void success(const QString msg);
+
+        /**
+         * @brief failure - emitted on processing failure
+         * @param msg - message to send
+         */
         void failure(const QString msg);
 
         /**
