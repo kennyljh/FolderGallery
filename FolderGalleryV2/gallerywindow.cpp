@@ -9,6 +9,7 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QStatusBar>
+#include <QFileDialog>
 
 GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
@@ -24,6 +25,8 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
             browseFolderBtn = new QPushButton(QIcon(":/icons/folder-light.svg"), "", topBarFrame);
             browseFolderBtn->setToolTip("Select Directory");
+            connect(browseFolderBtn, &QPushButton::clicked,
+                        this, &GalleryWindow::browseFolder);
 
             currentDirLnEdt = new QLineEdit(topBarFrame);
             currentDirLnEdt->setPlaceholderText("No directory selected");
@@ -93,8 +96,16 @@ void GalleryWindow::showMessage(const QString msg) {
     statusBar()->showMessage(msg);
 }
 
+void GalleryWindow::browseFolder() {
 
+    QString selectedDir = QFileDialog::getExistingDirectory(this, "Choose Folder",
+        currentDirLnEdt->text().isEmpty() ? QDir::rootPath() : currentDirLnEdt->text(),
+        QFileDialog::ShowDirsOnly);
 
+    if (!selectedDir.isEmpty()) {
+        currentDirLnEdt->setText(selectedDir);
+    }
+}
 
 
 

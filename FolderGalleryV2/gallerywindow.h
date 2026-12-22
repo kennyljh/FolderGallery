@@ -32,6 +32,13 @@ class GalleryWindow : public QMainWindow {
          */
         void showMessage(const QString msg);
 
+        /**
+         * @brief browseFolder - opens a QFileDialog for folder selection,
+         * starts at root if QLineEdit is empty, otherwise start at the
+         * selected dir
+         */
+        void browseFolder();
+
 };
 
 #endif // GALLERYWINDOW_H
