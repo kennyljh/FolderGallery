@@ -10,6 +10,7 @@ class GalleryWindow : public QMainWindow {
     public:
         explicit GalleryWindow(QWidget *parent = 0);
 
+    private:
         QPushButton *browseFolderBtn;
         QLineEdit *currentDirLnEdt;
         QPushButton *searchBtn;
@@ -38,6 +39,8 @@ class GalleryWindow : public QMainWindow {
          * selected dir
          */
         void browseFolder();
+
+        void openSettings();
 
 };
 

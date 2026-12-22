@@ -1,5 +1,6 @@
 #include "gallerywindow.h"
 #include "folderprocessor.h"
+#include "settingsdialog.h"
 
 #include <QWidget>
 #include <QPushButton>
@@ -52,6 +53,8 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
             settingsBtn = new QPushButton(QIcon(":icons/settings-light.svg"), "", mainFrame);
             settingsBtn->setToolTip("Settings");
+            connect(settingsBtn, &QPushButton::clicked,
+                        this, &GalleryWindow::openSettings);
 
         topBarLayout->addWidget(browseFolderBtn, 0);
         topBarLayout->addWidget(currentDirLnEdt, 1);
@@ -107,6 +110,11 @@ void GalleryWindow::browseFolder() {
     }
 }
 
+void GalleryWindow::openSettings() {
+
+    SettingsDialog dialog(this);
+    dialog.exec();
+}
 
 
 

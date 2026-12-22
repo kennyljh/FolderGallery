@@ -1,3 +1,97 @@
 #include "settingsdialog.h"
 
-SettingsDialog::SettingsDialog() {}
+#include <QWidget>
+#include <QDialog>
+#include <QFrame>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QCheckBox>
+#include <QMargins>
+
+SettingsDialog::SettingsDialog(QWidget *parent) : QDialog (parent) {
+
+    setWindowTitle("Settings");
+
+    QMargins top(10, 10, 10, 2);
+    QMargins mid(10, 2, 10, 2);
+    QMargins bot(10, 2, 10, 10);
+
+    QFrame *mainFrame = new QFrame(this);
+    QVBoxLayout *mainLayout = new QVBoxLayout(mainFrame);
+
+        QFrame *cardSwapFrame = new QFrame(mainFrame);
+        QHBoxLayout *cardSwapLayout = new QHBoxLayout(cardSwapFrame);
+        cardSwapLayout->setContentsMargins(top);
+
+            QLabel *cardSwapLabel = new QLabel("Card swap timing (ms)", cardSwapFrame);
+            swapTimingLnEdt = new QLineEdit(cardSwapFrame);
+
+        cardSwapLayout->addWidget(cardSwapLabel, 1);
+        cardSwapLayout->addWidget(swapTimingLnEdt, 0);
+
+        QFrame *previewAmountFrame = new QFrame(mainFrame);
+        QHBoxLayout *previewAmountLayout = new QHBoxLayout(previewAmountFrame);
+        previewAmountLayout->setContentsMargins(mid);
+
+            QLabel *previewAmountLabel = new QLabel("Card preview amount", previewAmountFrame);
+            previewAmountLnEdt = new QLineEdit(previewAmountFrame);
+
+        previewAmountLayout->addWidget(previewAmountLabel, 1);
+        previewAmountLayout->addWidget(previewAmountLnEdt, 0);
+
+        QFrame *cardRatioFrame = new QFrame(mainFrame);
+        QHBoxLayout *cardRatioLayout = new QHBoxLayout(cardRatioFrame);
+        cardRatioLayout->setContentsMargins(bot);
+
+            QLabel *cardRatioLabel = new QLabel("Card width-to-height ratio", cardRatioFrame);
+            QLabel *widthLabel = new QLabel("1 :", cardRatioFrame);
+            cardRatioLnEdit = new QLineEdit(cardRatioFrame);
+
+        cardRatioLayout->addWidget(cardRatioLabel, 1);
+        cardRatioLayout->addWidget(widthLabel, 0);
+        cardRatioLayout->addWidget(cardRatioLnEdit, 0);
+        cardRatioLayout->setSpacing(10);
+
+        QFrame *saveDirFrame = new QFrame(mainFrame);
+        QHBoxLayout *saveDirLayout = new QHBoxLayout(saveDirFrame);
+
+            saveDirChkBox = new QCheckBox("Save last directory", mainFrame);
+
+        saveDirLayout->addWidget(saveDirChkBox, Qt::AlignLeft);
+
+        QFrame *buttonsFrame = new QFrame(mainFrame);
+        QHBoxLayout *buttonsLayout = new QHBoxLayout(buttonsFrame);
+
+            resetBtn = new QPushButton("Reset", buttonsFrame);
+            resetBtn->setFocusPolicy(Qt::NoFocus);
+            QFrame *space = new QFrame(buttonsFrame);
+            confirmBtn = new QPushButton("Confirm", mainFrame);
+
+        buttonsLayout->addWidget(resetBtn, 0);
+        buttonsLayout->addWidget(space, 1);
+        buttonsLayout->addWidget(confirmBtn, 0);
+
+    mainLayout->addWidget(cardSwapFrame, Qt::AlignCenter);
+    mainLayout->addWidget(previewAmountFrame, Qt::AlignCenter);
+    mainLayout->addWidget(cardRatioFrame, Qt::AlignCenter);
+    mainLayout->addWidget(saveDirFrame, Qt::AlignCenter);
+    mainLayout->addWidget(buttonsFrame, Qt::AlignCenter);
+
+    mainFrame->adjustSize();
+    this->setFixedSize(mainFrame->sizeHint());
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
