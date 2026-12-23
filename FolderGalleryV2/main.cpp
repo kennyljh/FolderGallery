@@ -1,12 +1,31 @@
-#include <QApplication>
-
 #include "gallerywindow.h"
+#include "settingsdialog.h"
+
+#include <QApplication>
+#include <QSettings>
+
+/**
+ * @brief firstTimeInit - initializes settings to default on first time startup
+ * @param settings - pointer to settings
+ */
+void firstTimeInit() {
+
+    QSettings settings;
+
+    SettingsDialog dialog(nullptr);
+    dialog.reset();
+
+    settings.setValue("commons/initialization", true);
+}
 
 int main (int argc, char *argv[]) {
 
     QApplication app(argc, argv);
     app.setOrganizationName("UseSoft");
     app.setApplicationName("FolderGallery");
+
+    QSettings settings;
+    if (!settings.contains("commons/initialization")) firstTimeInit();
 
     GalleryWindow galleryWindow;
     galleryWindow.show();

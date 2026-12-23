@@ -67,6 +67,9 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog (parent) {
         QHBoxLayout *buttonsLayout = new QHBoxLayout(buttonsFrame);
 
             resetBtn = new QPushButton("Reset", buttonsFrame);
+            connect(resetBtn, &QPushButton::clicked,
+                        this, &SettingsDialog::resetSettings);
+
             resetBtn->setFocusPolicy(Qt::NoFocus);
             QFrame *space = new QFrame(buttonsFrame);
 
@@ -90,6 +93,11 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog (parent) {
     readSettings();
 }
 
+void SettingsDialog::reset() {
+
+    resetSettings();
+}
+
 void SettingsDialog::writeSettings() {
 
     QSettings settings;
@@ -103,7 +111,7 @@ void SettingsDialog::writeSettings() {
 
     QMetaObject::invokeMethod(this, [this](){
        emit success("Settings succesfully written.");
-    });
+    }, Qt::QueuedConnection);
 
     accept();
 }
@@ -120,7 +128,19 @@ void SettingsDialog::readSettings() {
     settings.endGroup();
 }
 
+void SettingsDialog::resetSettings() {
 
+    QSettings settings;
+
+    settings.beginGroup("settings");
+    settings.setValue("cardSwapTiming", 2500);
+    settings.setValue("cardPreviewAmount", 3);
+    settings.setValue("cardRatio", "1.414");
+    settings.setValue("saveDirCheck", false);
+    settings.endGroup();
+
+    readSettings();
+}
 
 
 

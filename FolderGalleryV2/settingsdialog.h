@@ -12,6 +12,11 @@ class SettingsDialog : public QDialog {
     public:
         explicit SettingsDialog(QWidget *parent);
 
+        /**
+         * @brief reset - reset settings
+         */
+        void reset();
+
     private:
         QLineEdit *swapTimingLnEdt;
         QLineEdit *previewAmountLnEdt;
@@ -30,6 +35,9 @@ class SettingsDialog : public QDialog {
          */
         void readSettings();
 
+        /**
+         * @brief resetSettings - returns settings to default
+         */
         void resetSettings();
 
     signals:
