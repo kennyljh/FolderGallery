@@ -19,6 +19,25 @@ class SettingsDialog : public QDialog {
         QCheckBox *saveDirChkBox;
         QPushButton *resetBtn;
         QPushButton *confirmBtn;
+
+        /**
+         * @brief writeSettings - writes settings for user
+         */
+        void writeSettings();
+
+        /**
+         * @brief readSettings - reads settings for user
+         */
+        void readSettings();
+
+        void resetSettings();
+
+    signals:
+        /**
+         * @brief success - emitted on settings write success
+         * @param msg - message to send
+         */
+        void success(const QString msg);
 };
 
 #endif // SETTINGSDIALOG_H

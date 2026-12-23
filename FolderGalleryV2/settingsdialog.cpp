@@ -9,6 +9,7 @@
 #include <QLineEdit>
 #include <QCheckBox>
 #include <QMargins>
+#include <QSettings>
 
 SettingsDialog::SettingsDialog(QWidget *parent) : QDialog (parent) {
 
@@ -48,6 +49,7 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog (parent) {
             QLabel *cardRatioLabel = new QLabel("Card width-to-height ratio", cardRatioFrame);
             QLabel *widthLabel = new QLabel("1 :", cardRatioFrame);
             cardRatioLnEdit = new QLineEdit(cardRatioFrame);
+            cardRatioLnEdit->setMaxLength(5);
 
         cardRatioLayout->addWidget(cardRatioLabel, 1);
         cardRatioLayout->addWidget(widthLabel, 0);
@@ -67,7 +69,10 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog (parent) {
             resetBtn = new QPushButton("Reset", buttonsFrame);
             resetBtn->setFocusPolicy(Qt::NoFocus);
             QFrame *space = new QFrame(buttonsFrame);
+
             confirmBtn = new QPushButton("Confirm", mainFrame);
+            connect(confirmBtn, &QPushButton::clicked,
+                        this, &SettingsDialog::writeSettings);
 
         buttonsLayout->addWidget(resetBtn, 0);
         buttonsLayout->addWidget(space, 1);
@@ -81,7 +86,40 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog (parent) {
 
     mainFrame->adjustSize();
     this->setFixedSize(mainFrame->sizeHint());
+
+    readSettings();
 }
+
+void SettingsDialog::writeSettings() {
+
+    QSettings settings;
+
+    settings.beginGroup("settings");
+    settings.setValue("cardSwapTiming", swapTimingLnEdt->text().toInt());
+    settings.setValue("cardPreviewAmount", previewAmountLnEdt->text().toInt());
+    settings.setValue("cardRatio", cardRatioLnEdit->text());
+    settings.setValue("saveDirCheck", saveDirChkBox->isChecked());
+    settings.endGroup();
+
+    QMetaObject::invokeMethod(this, [this](){
+       emit success("Settings succesfully written.");
+    });
+
+    accept();
+}
+
+void SettingsDialog::readSettings() {
+
+    QSettings settings;
+
+    settings.beginGroup("settings");
+    swapTimingLnEdt->setText(settings.value("cardSwapTiming").toString());
+    previewAmountLnEdt->setText(settings.value("cardPreviewAmount").toString());
+    cardRatioLnEdit->setText(settings.value("cardRatio").toString());
+    saveDirChkBox->setChecked(settings.value("saveDirCheck").toBool());
+    settings.endGroup();
+}
+
 
 
 

@@ -77,7 +77,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
     mainLayout->addWidget(galleryFrame, 1);
 
     setCentralWidget(mainFrame);
-    statusBar()->showMessage("No Directory Selected.");
+    statusBar()->showMessage("No directory selected.");
 }
 
 void GalleryWindow::searchDir() {
@@ -112,8 +112,13 @@ void GalleryWindow::browseFolder() {
 
 void GalleryWindow::openSettings() {
 
-    SettingsDialog dialog(this);
-    dialog.exec();
+    SettingsDialog *dialog = new SettingsDialog(this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+
+    connect(dialog, &SettingsDialog::success,
+                this, &GalleryWindow::showMessage);
+
+    dialog->exec();
 }
 
 
