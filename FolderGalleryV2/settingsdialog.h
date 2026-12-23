@@ -13,7 +13,7 @@ class SettingsDialog : public QDialog {
         explicit SettingsDialog(QWidget *parent);
 
         /**
-         * @brief reset - reset settings
+         * @brief reset - hard reset settings
          */
         void reset();
 
@@ -36,9 +36,14 @@ class SettingsDialog : public QDialog {
         void readSettings();
 
         /**
-         * @brief resetSettings - returns settings to default
+         * @brief hardResetSettings - writes default values to settings
          */
-        void resetSettings();
+        void hardResetSettings();
+
+        /**
+         * @brief softResetSettings - displays default settings for dialog
+         */
+        void softResetSettings();
 
     signals:
         /**

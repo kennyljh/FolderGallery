@@ -22,6 +22,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
         settings.value("width").toInt(),
         settings.value("height").toInt()
     );
+    settings.endGroup();
 
     QFrame *mainFrame = new QFrame(this);
     QVBoxLayout *mainLayout = new QVBoxLayout(mainFrame);
@@ -85,8 +86,6 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
     setCentralWidget(mainFrame);
     statusBar()->showMessage("No directory selected.");
-
-    settings.endGroup();
 }
 
 void GalleryWindow::searchDir() {

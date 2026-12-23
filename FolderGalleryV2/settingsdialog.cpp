@@ -68,7 +68,7 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog (parent) {
 
             resetBtn = new QPushButton("Reset", buttonsFrame);
             connect(resetBtn, &QPushButton::clicked,
-                        this, &SettingsDialog::resetSettings);
+                        this, &SettingsDialog::softResetSettings);
 
             resetBtn->setFocusPolicy(Qt::NoFocus);
             QFrame *space = new QFrame(buttonsFrame);
@@ -95,7 +95,7 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog (parent) {
 
 void SettingsDialog::reset() {
 
-    resetSettings();
+    hardResetSettings();
 }
 
 void SettingsDialog::writeSettings() {
@@ -128,7 +128,7 @@ void SettingsDialog::readSettings() {
     settings.endGroup();
 }
 
-void SettingsDialog::resetSettings() {
+void SettingsDialog::hardResetSettings() {
 
     QSettings settings;
 
@@ -138,11 +138,15 @@ void SettingsDialog::resetSettings() {
     settings.setValue("cardRatio", "1.414");
     settings.setValue("saveDirCheck", false);
     settings.endGroup();
-
-    readSettings();
 }
 
+void SettingsDialog::softResetSettings() {
 
+    swapTimingLnEdt->setText("2500");
+    previewAmountLnEdt->setText("3");
+    cardRatioLnEdit->setText("1.414");
+    saveDirChkBox->setChecked(false);
+}
 
 
 
