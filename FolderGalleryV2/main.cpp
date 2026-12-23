@@ -12,6 +12,11 @@ void firstTimeInit() {
 
     QSettings settings;
 
+    settings.beginGroup("galleryWindow");
+    settings.setValue("width", 1280);
+    settings.setValue("height", 720);
+    settings.endGroup();
+
     SettingsDialog dialog(nullptr);
     dialog.reset();
 

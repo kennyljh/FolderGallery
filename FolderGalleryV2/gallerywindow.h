@@ -5,6 +5,7 @@
 #include <QListWidget>
 #include <QPushButton>
 #include <QLineEdit>
+#include <QResizeEvent>
 
 class GalleryWindow : public QMainWindow {
     public:
@@ -40,7 +41,13 @@ class GalleryWindow : public QMainWindow {
          */
         void browseFolder();
 
+        /**
+         * @brief openSettings - opens the settings dialog
+         */
         void openSettings();
+
+    protected:
+        void resizeEvent(QResizeEvent *event) override;
 
 };
 

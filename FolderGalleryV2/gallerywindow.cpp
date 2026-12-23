@@ -11,10 +11,17 @@
 #include <QListWidget>
 #include <QStatusBar>
 #include <QFileDialog>
+#include <QSettings>
+#include <QResizeEvent>
 
 GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
-    resize(1280, 720);
+    QSettings settings;
+    settings.beginGroup("galleryWindow");
+    resize(
+        settings.value("width").toInt(),
+        settings.value("height").toInt()
+    );
 
     QFrame *mainFrame = new QFrame(this);
     QVBoxLayout *mainLayout = new QVBoxLayout(mainFrame);
@@ -78,6 +85,8 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
     setCentralWidget(mainFrame);
     statusBar()->showMessage("No directory selected.");
+
+    settings.endGroup();
 }
 
 void GalleryWindow::searchDir() {
@@ -121,7 +130,16 @@ void GalleryWindow::openSettings() {
     dialog->exec();
 }
 
+void GalleryWindow::resizeEvent(QResizeEvent *event) {
 
+    QMainWindow::resizeEvent(event);
+
+    QSettings settings;
+    settings.beginGroup("galleryWindow");
+    settings.setValue("width", event->size().width());
+    settings.setValue("height", event->size().height());
+    settings.endGroup();
+}
 
 
 
