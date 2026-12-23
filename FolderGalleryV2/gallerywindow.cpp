@@ -13,6 +13,7 @@
 #include <QFileDialog>
 #include <QSettings>
 #include <QResizeEvent>
+#include <QCloseEvent>
 
 GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
@@ -22,7 +23,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
         settings.value("width").toInt(),
         settings.value("height").toInt()
     );
-    settings.endGroup();
+
 
     QFrame *mainFrame = new QFrame(this);
     QVBoxLayout *mainLayout = new QVBoxLayout(mainFrame);
@@ -39,6 +40,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
             currentDirLnEdt = new QLineEdit(topBarFrame);
             currentDirLnEdt->setPlaceholderText("No directory selected");
+            currentDirLnEdt->setText(settings.value("lastDir").toString());
             connect(currentDirLnEdt, &QLineEdit::returnPressed,
                 this, &GalleryWindow::searchDir);
 
@@ -86,6 +88,8 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
     setCentralWidget(mainFrame);
     statusBar()->showMessage("No directory selected.");
+
+    settings.endGroup();
 }
 
 void GalleryWindow::searchDir() {
@@ -140,6 +144,18 @@ void GalleryWindow::resizeEvent(QResizeEvent *event) {
     settings.endGroup();
 }
 
+void GalleryWindow::closeEvent(QCloseEvent *event) {
+
+    QMainWindow::closeEvent(event);
+
+    QSettings settings;
+    if (settings.value("settings/saveDirCheck").toBool()){
+        settings.setValue("galleryWindow/lastDir", currentDirLnEdt->text());
+    }
+    else {
+        settings.remove("galleryWindow/lastDir");
+    }
+}
 
 
 

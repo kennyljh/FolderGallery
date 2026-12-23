@@ -6,6 +6,7 @@
 #include <QPushButton>
 #include <QLineEdit>
 #include <QResizeEvent>
+#include <QCloseEvent>
 
 class GalleryWindow : public QMainWindow {
     public:
@@ -23,7 +24,8 @@ class GalleryWindow : public QMainWindow {
 
     private slots:
         /**
-         * @brief searchDir - called when directory search is initiated
+         * @brief searchDir - called when directory search is initiated. Starts folder
+         * processing
          */
         void searchDir();
 
@@ -48,6 +50,8 @@ class GalleryWindow : public QMainWindow {
 
     protected:
         void resizeEvent(QResizeEvent *event) override;
+
+        void closeEvent(QCloseEvent *event) override;
 
 };
 
