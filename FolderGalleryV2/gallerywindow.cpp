@@ -14,16 +14,17 @@
 #include <QSettings>
 #include <QResizeEvent>
 #include <QCloseEvent>
+#include <QEvent>
 
 GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
     QSettings settings;
     settings.beginGroup("galleryWindow");
+
     resize(
         settings.value("width").toInt(),
         settings.value("height").toInt()
     );
-
 
     QFrame *mainFrame = new QFrame(this);
     QVBoxLayout *mainLayout = new QVBoxLayout(mainFrame);
@@ -89,6 +90,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
     setCentralWidget(mainFrame);
     statusBar()->showMessage("No directory selected.");
 
+    if (settings.value("maximize").toBool()) showMaximized();
     settings.endGroup();
 }
 
@@ -141,6 +143,7 @@ void GalleryWindow::resizeEvent(QResizeEvent *event) {
     settings.beginGroup("galleryWindow");
     settings.setValue("width", event->size().width());
     settings.setValue("height", event->size().height());
+    qDebug() << event->size().width() << event->size().height();
     settings.endGroup();
 }
 
@@ -157,6 +160,24 @@ void GalleryWindow::closeEvent(QCloseEvent *event) {
     }
 }
 
+void GalleryWindow::changeEvent(QEvent *event) {
+
+    QMainWindow::changeEvent(event);
+
+    if (event->type() == QEvent::WindowStateChange) {
+
+        QSettings settings;
+        settings.beginGroup("galleryWindow");
+
+        if (isMaximized()) {
+            settings.setValue("maximize", true);
+        }
+        else {
+            settings.remove("maximize");
+        }
+        settings.endGroup();
+    }
+}
 
 
 

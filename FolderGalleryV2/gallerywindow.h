@@ -7,6 +7,7 @@
 #include <QLineEdit>
 #include <QResizeEvent>
 #include <QCloseEvent>
+#include <QEvent>
 
 class GalleryWindow : public QMainWindow {
     public:
@@ -49,9 +50,24 @@ class GalleryWindow : public QMainWindow {
         void openSettings();
 
     protected:
+        /**
+         * @brief resizeEvent - saves window size preferences on resize
+         * @param event
+         */
         void resizeEvent(QResizeEvent *event) override;
 
+        /**
+         * @brief closeEvent - saves last directory accessed according to
+         * preferences
+         * @param event
+         */
         void closeEvent(QCloseEvent *event) override;
+
+        /**
+         * @brief changeEvent - detects if window is maximized
+         * @param event
+         */
+        void changeEvent(QEvent *event) override;
 
 };
 
