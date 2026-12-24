@@ -9,6 +9,7 @@ HEADERS += \
     filecard.h \
     filterdialog.h \
     foldercard.h \
+    foldercarddelegate.h \
     folderprocessor.h \
     folderwindow.h \
     gallerywindow.h \
@@ -19,6 +20,7 @@ SOURCES += \
     filecard.cpp \
     filterdialog.cpp \
     foldercard.cpp \
+    foldercarddelegate.cpp \
     folderprocessor.cpp \
     folderwindow.cpp \
     gallerywindow.cpp \

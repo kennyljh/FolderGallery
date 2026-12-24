@@ -1,6 +1,8 @@
 #ifndef FOLDERCARD_H
 #define FOLDERCARD_H
 
+#include <QObject>
+
 class FolderCard
 {
 public:
