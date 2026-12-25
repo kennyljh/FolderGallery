@@ -99,6 +99,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
             foldersLstView->setViewMode(QListView::IconMode);
             foldersLstView->setUniformItemSizes(true);
             foldersLstView->setResizeMode(QListView::Adjust);
+            foldersLstView->setDragEnabled(false);
 
         galleryLayout->addWidget(foldersLstView, 1);
 
