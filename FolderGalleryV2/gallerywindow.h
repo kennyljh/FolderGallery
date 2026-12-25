@@ -69,6 +69,11 @@ class GalleryWindow : public QMainWindow {
         void initModelDataAsync(
             const QMap<QString, FolderProcessor::folderMetadata> &folderNamesToMetadata);
 
+        /**
+         * @brief openViewChange - opens the view change dialog
+         */
+        void openViewChange();
+
     protected:
         /**
          * @brief resizeEvent - saves window size preferences on resize

@@ -1,6 +1,7 @@
 #include "gallerywindow.h"
 #include "folderprocessor.h"
 #include "settingsdialog.h"
+#include "viewchangedialog.h"
 
 #include <QWidget>
 #include <QPushButton>
@@ -71,6 +72,8 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
             viewChangeBtn = new QPushButton(QIcon(":/icons/view-light.svg"), "", mainFrame);
             viewChangeBtn->setToolTip("Change View");
+            connect(viewChangeBtn, &QPushButton::clicked,
+                        this, &GalleryWindow::openViewChange);
 
             QFrame *vline2 = new QFrame(topBarFrame);
             vline2->setFrameStyle(QFrame::VLine | QFrame::Sunken);
@@ -185,6 +188,14 @@ void GalleryWindow::initModelDataAsync(
         //     emit modelDataInitialized();
         // });
     });
+}
+
+void GalleryWindow::openViewChange() {
+
+    ViewChangeDialog *dialog = new ViewChangeDialog(this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+
+    dialog->exec();
 }
 
 void GalleryWindow::resizeEvent(QResizeEvent *event) {
