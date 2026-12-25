@@ -6,9 +6,8 @@ QT = core gui
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 HEADERS += \
-    filecard.h \
+    filecarddelegate.h \
     filterdialog.h \
-    foldercard.h \
     foldercarddelegate.h \
     folderprocessor.h \
     folderwindow.h \
@@ -17,9 +16,8 @@ HEADERS += \
     viewchangedialog.h
 
 SOURCES += \
-    filecard.cpp \
+    filecarddelegate.cpp \
     filterdialog.cpp \
-    foldercard.cpp \
     foldercarddelegate.cpp \
     folderprocessor.cpp \
     folderwindow.cpp \

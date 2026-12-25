@@ -1,13 +1,17 @@
 #ifndef GALLERYWINDOW_H
 #define GALLERYWINDOW_H
 
+#include "folderprocessor.h"
+#include "foldercarddelegate.h"
+
 #include <QMainWindow>
-#include <QListWidget>
 #include <QPushButton>
 #include <QLineEdit>
 #include <QResizeEvent>
 #include <QCloseEvent>
 #include <QEvent>
+#include <QListView>
+#include <QStandardItemModel>
 
 class GalleryWindow : public QMainWindow {
     public:
@@ -21,7 +25,16 @@ class GalleryWindow : public QMainWindow {
         QPushButton *viewChangeBtn;
         QPushButton *settingsBtn;
 
-        QListWidget *foldersLstWdgt;
+        QListView *foldersLstView;
+        QStandardItemModel *model;
+        FolderCardDelegate *delegate;
+
+    signals:
+        /**
+         * @brief modelDataInitialized - emitted by initModelDataAsync when model
+         * is populated with metadata
+         */
+        void modelDataInitialized();
 
     private slots:
         /**
@@ -48,6 +61,13 @@ class GalleryWindow : public QMainWindow {
          * @brief openSettings - opens the settings dialog
          */
         void openSettings();
+
+        /**
+         * @brief initModelDataAsync - populates model with folder metadata
+         * @param folderNamesToMetadata
+         */
+        void initModelDataAsync(
+            const QMap<QString, FolderProcessor::folderMetadata> &folderNamesToMetadata);
 
     protected:
         /**

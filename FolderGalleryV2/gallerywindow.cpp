@@ -8,13 +8,23 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QLineEdit>
-#include <QListWidget>
 #include <QStatusBar>
 #include <QFileDialog>
 #include <QSettings>
 #include <QResizeEvent>
 #include <QCloseEvent>
 #include <QEvent>
+#include <QListView>
+#include <QStandardItemModel>
+#include <QStandardItem>
+#include <QStandardItemModel>
+#include <QVariant>
+#include <QThreadPool>
+#include <QMetaObject>
+#include <QImageReader>
+#include <QImage>
+#include <QPixmap>
+#include <QIcon>
 
 GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
@@ -25,6 +35,9 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
         settings.value("width").toInt(),
         settings.value("height").toInt()
     );
+
+    model = new QStandardItemModel(this);
+    delegate = new FolderCardDelegate(this);
 
     QFrame *mainFrame = new QFrame(this);
     QVBoxLayout *mainLayout = new QVBoxLayout(mainFrame);
@@ -80,9 +93,11 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
         QVBoxLayout *galleryLayout = new QVBoxLayout(galleryFrame);
         galleryLayout->setContentsMargins(0, 0, 0, 0);
 
-            foldersLstWdgt = new QListWidget(galleryFrame);
+            foldersLstView = new QListView(galleryFrame);
+            foldersLstView->setModel(model);
+            foldersLstView->setViewMode(QListView::IconMode);
 
-        galleryLayout->addWidget(foldersLstWdgt, 1);
+        galleryLayout->addWidget(foldersLstView, 1);
 
     mainLayout->addWidget(topBarFrame, 0);
     mainLayout->addWidget(galleryFrame, 1);
@@ -98,6 +113,8 @@ void GalleryWindow::searchDir() {
 
     FolderProcessor *processor = new FolderProcessor();
 
+    connect(processor, &FolderProcessor::dirProcessDone,
+                this, &GalleryWindow::initModelDataAsync);
     connect(processor, &FolderProcessor::canDelete,
                 processor, &FolderProcessor::deleteLater);
     connect(processor, &FolderProcessor::success,
@@ -133,6 +150,37 @@ void GalleryWindow::openSettings() {
                 this, &GalleryWindow::showMessage);
 
     dialog->exec();
+}
+
+void GalleryWindow::initModelDataAsync(
+    const QMap<QString, FolderProcessor::folderMetadata> &folderNamesToMetadata) {
+
+    if (!model) {
+        qDebug() << "Model not initiated?";
+        return;
+    }
+
+    QThreadPool::globalInstance()->start([this, folderNamesToMetadata](){
+
+        model->clear();
+
+        for (QString folderName : folderNamesToMetadata.keys()) {
+
+            QStandardItem *item = new QStandardItem(folderName);
+            item->setData(
+                QVariant::fromValue(folderNamesToMetadata.value(folderName).folderMeta), Qt::UserRole
+            );
+            item->setData(
+                QVariant::fromValue(folderNamesToMetadata.value(folderName).filesMeta), Qt::UserRole + 1
+            );
+
+            model->appendRow(item);
+        }
+
+        // QMetaObject::invokeMethod(this, [this](){
+        //     emit modelDataInitialized();
+        // });
+    });
 }
 
 void GalleryWindow::resizeEvent(QResizeEvent *event) {
