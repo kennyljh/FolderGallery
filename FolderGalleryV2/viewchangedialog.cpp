@@ -11,6 +11,8 @@
 #include <QCheckBox>
 #include <QPushButton>
 #include <QGridLayout>
+#include <QSettings>
+#include <QMetaObject>
 
 ViewChangeDialog::ViewChangeDialog(QWidget *parent) : QDialog(parent) {
 
@@ -32,10 +34,10 @@ ViewChangeDialog::ViewChangeDialog(QWidget *parent) : QDialog(parent) {
             sizeTypeBtnGrp = new QButtonGroup(viewChangeFrame);
             sizeTypeBtnGrp->setExclusive(true);
 
-                QCheckBox *chkBox1 = new QCheckBox("Small", viewChangeFrame);
-                QCheckBox *chkBox2 = new QCheckBox("Medium", viewChangeFrame);
-                QCheckBox *chkBox3 = new QCheckBox("Large", viewChangeFrame);
-                QCheckBox *chkBox4 = new QCheckBox("V. Large", viewChangeFrame);
+                chkBox1 = new QCheckBox("Small", viewChangeFrame);
+                chkBox2 = new QCheckBox("Medium", viewChangeFrame);
+                chkBox3 = new QCheckBox("Large", viewChangeFrame);
+                chkBox4 = new QCheckBox("V. Large", viewChangeFrame);
 
             sizeTypeBtnGrp->addButton(chkBox1, 1);
             sizeTypeBtnGrp->addButton(chkBox2, 2);
@@ -66,21 +68,97 @@ ViewChangeDialog::ViewChangeDialog(QWidget *parent) : QDialog(parent) {
 
             resetBtn = new QPushButton("Reset", buttonsFrame);
             resetBtn->setFocusPolicy(Qt::NoFocus);
+            connect(resetBtn, &QPushButton::clicked,
+                        this, &ViewChangeDialog::softResetSettings);
+
             QFrame *space = new QFrame(buttonsFrame);
+
             confirmBtn = new QPushButton("Confirm", buttonsFrame);
+            connect(confirmBtn, &QPushButton::clicked,
+                        this, &ViewChangeDialog::writeSettings);
 
         buttonsLayout->addWidget(resetBtn, 0);
         buttonsLayout->addWidget(space, 1);
         buttonsLayout->addWidget(confirmBtn, 0);
 
-    mainLayout->addWidget(viewChangeFrame);
-    mainLayout->addWidget(buttonsFrame);
+    mainLayout->addWidget(viewChangeFrame, Qt::AlignCenter);
+    mainLayout->addWidget(buttonsFrame, Qt::AlignCenter);
 
     mainFrame->adjustSize();
     this->setFixedSize(mainFrame->sizeHint());
+
+    readSettings();
 }
 
+void ViewChangeDialog::reset() {
 
+    hardResetSettings();
+}
+
+void ViewChangeDialog::writeSettings() {
+
+    QSettings settings;
+    settings.beginGroup("settings");
+    settings.setValue("selectedSize", sizeTypeBtnGrp->checkedId());
+    settings.setValue("size1", lnEdt1->text().toInt());
+    settings.setValue("size2", lnEdt2->text().toInt());
+    settings.setValue("size3", lnEdt3->text().toInt());
+    settings.setValue("size4", lnEdt4->text().toInt());
+    settings.endGroup();
+
+    QMetaObject::invokeMethod(this, [this](){
+
+        emit success("Card view preferences successfully written.");
+        accept();
+    }, Qt::QueuedConnection);
+
+}
+
+void ViewChangeDialog::readSettings() {
+
+    QSettings settings;
+    settings.beginGroup("settings");
+    lnEdt1->setText(settings.value("size1").toString());
+    lnEdt2->setText(settings.value("size2").toString());
+    lnEdt3->setText(settings.value("size3").toString());
+    lnEdt4->setText(settings.value("size4").toString());
+    switch (settings.value("selectedSize").toInt()) {
+        case 1:
+            chkBox1->setChecked(true);
+            break;
+        case 2:
+            chkBox2->setChecked(true);
+            break;
+        case 3:
+            chkBox3->setChecked(true);
+            break;
+        case 4:
+            chkBox4->setChecked(true);
+            break;
+    }
+    settings.endGroup();
+}
+
+void ViewChangeDialog::hardResetSettings() {
+
+    QSettings settings;
+    settings.beginGroup("settings");
+    settings.setValue("selectedSize", 2);
+    settings.setValue("size1", 90);
+    settings.setValue("size2", 135);
+    settings.setValue("size3", 210);
+    settings.setValue("size4", 340);
+    settings.endGroup();
+}
+
+void ViewChangeDialog::softResetSettings() {
+
+    lnEdt1->setText("90");
+    lnEdt2->setText("135");
+    lnEdt3->setText("210");
+    lnEdt4->setText("340");
+    chkBox2->setChecked(true);
+}
 
 
 

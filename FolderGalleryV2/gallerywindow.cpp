@@ -195,6 +195,9 @@ void GalleryWindow::openViewChange() {
     ViewChangeDialog *dialog = new ViewChangeDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
 
+    connect(dialog, &ViewChangeDialog::success,
+                this, &GalleryWindow::showMessage);
+
     dialog->exec();
 }
 

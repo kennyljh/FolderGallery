@@ -1,12 +1,12 @@
 #include "gallerywindow.h"
 #include "settingsdialog.h"
+#include "viewchangedialog.h"
 
 #include <QApplication>
 #include <QSettings>
 
 /**
  * @brief firstTimeInit - initializes settings to default on first time startup
- * @param settings - pointer to settings
  */
 void firstTimeInit() {
 
@@ -17,8 +17,11 @@ void firstTimeInit() {
     settings.setValue("height", 720);
     settings.endGroup();
 
-    SettingsDialog dialog(nullptr);
-    dialog.reset();
+    SettingsDialog settingsDialog(nullptr);
+    settingsDialog.reset();
+
+    ViewChangeDialog viewDialog(nullptr);
+    viewDialog.reset();
 
     settings.setValue("commons/initialization", true);
 }

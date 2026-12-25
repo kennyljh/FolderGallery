@@ -6,16 +6,29 @@
 #include <QButtonGroup>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QCheckBox>
 
+/**
+ * @brief The ViewChangeDialog class - a dialog displaying preferences
+ * relevant to modifying the views of cards
+ */
 class ViewChangeDialog : public QDialog {
     Q_OBJECT
     public:
         explicit ViewChangeDialog(QWidget *parent);
 
+        /**
+         * @brief reset - does a hard settings reset
+         */
         void reset();
 
     private:
         QButtonGroup *sizeTypeBtnGrp;
+        QCheckBox *chkBox1;
+        QCheckBox *chkBox2;
+        QCheckBox *chkBox3;
+        QCheckBox *chkBox4;
+
         QLineEdit *lnEdt1;
         QLineEdit *lnEdt2;
         QLineEdit *lnEdt3;
@@ -24,11 +37,39 @@ class ViewChangeDialog : public QDialog {
         QPushButton *resetBtn;
         QPushButton *confirmBtn;
 
+        /**
+         * @brief writeView - write card view preferences to settings
+         */
         void writeSettings();
 
+        /**
+         * @brief readView - read card view preferences from settings
+         */
+        void readSettings();
+
+        /**
+         * @brief hardResetView - writes default card view values
+         * to settings
+         */
         void hardResetSettings();
 
+        /**
+         * @brief softResetView - displays default card view settings
+         */
         void softResetSettings();
+
+    signals:
+        /**
+         * @brief success - emitted on successful card view preferences
+         * write to settings
+         * @param msg
+         */
+        void success(const QString msg);
+
+        /**
+         * @brief settingsChanged - emitted on settings change
+         */
+        void settingsChanged();
 };
 
 #endif // VIEWCHANGEDIALOG_H

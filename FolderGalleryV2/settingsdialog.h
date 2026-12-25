@@ -7,6 +7,10 @@
 #include <QCheckBox>
 #include <QPushButton>
 
+/**
+ * @brief The SettingsDialog class - a dialog displaying settings that
+ * can be configured for the application
+ */
 class SettingsDialog : public QDialog {
     Q_OBJECT
     public:
@@ -53,6 +57,9 @@ class SettingsDialog : public QDialog {
          */
         void success(const QString msg);
 
+        /**
+         * @brief settingsChanged - emitted on settings change
+         */
         void settingsChanged();
 };
 
