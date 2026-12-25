@@ -41,6 +41,8 @@ void FolderProcessor::processDirAsync(const QString dir){
             QDir fdir(folder.absoluteFilePath());
             QFileInfoList files = fdir.entryInfoList(formats, QDir::Files, QDir::Name);
 
+            if (files.isEmpty()) continue;
+
             for (QFileInfo file : files) {
 
                 qDebug() << "Found file" << file.fileName();

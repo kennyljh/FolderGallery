@@ -95,7 +95,10 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
             foldersLstView = new QListView(galleryFrame);
             foldersLstView->setModel(model);
+            foldersLstView->setItemDelegate(delegate);
             foldersLstView->setViewMode(QListView::IconMode);
+            foldersLstView->setUniformItemSizes(true);
+            foldersLstView->setResizeMode(QListView::Adjust);
 
         galleryLayout->addWidget(foldersLstView, 1);
 
@@ -166,7 +169,7 @@ void GalleryWindow::initModelDataAsync(
 
         for (QString folderName : folderNamesToMetadata.keys()) {
 
-            QStandardItem *item = new QStandardItem(folderName);
+            QStandardItem *item = new QStandardItem();
             item->setData(
                 QVariant::fromValue(folderNamesToMetadata.value(folderName).folderMeta), Qt::UserRole
             );
