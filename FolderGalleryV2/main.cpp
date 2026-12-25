@@ -28,6 +28,8 @@ int main (int argc, char *argv[]) {
     QApplication app(argc, argv);
     app.setOrganizationName("UseSoft");
     app.setApplicationName("FolderGallery");
+    app.setWindowIcon(QIcon(":/icons/logo.png"));
+    app.setApplicationVersion("2.0");
 
     QSettings settings;
     if (!settings.contains("commons/initialization")) firstTimeInit();

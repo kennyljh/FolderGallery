@@ -75,7 +75,7 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog (parent) {
             resetBtn->setFocusPolicy(Qt::NoFocus);
             QFrame *space = new QFrame(buttonsFrame);
 
-            confirmBtn = new QPushButton("Confirm", mainFrame);
+            confirmBtn = new QPushButton("Confirm", buttonsFrame);
             connect(confirmBtn, &QPushButton::clicked,
                         this, &SettingsDialog::writeSettings);
 
@@ -113,10 +113,9 @@ void SettingsDialog::writeSettings() {
     settings.endGroup();
 
     QMetaObject::invokeMethod(this, [this](){
-       emit success("Settings succesfully written.");
+        emit success("Settings succesfully written.");
+        accept();
     }, Qt::QueuedConnection);
-
-    accept();
 }
 
 void SettingsDialog::readSettings() {

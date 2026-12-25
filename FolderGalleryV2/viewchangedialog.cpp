@@ -9,6 +9,7 @@
 #include <QButtonGroup>
 #include <QLineEdit>
 #include <QCheckBox>
+#include <QPushButton>
 
 ViewChangeDialog::ViewChangeDialog(QWidget *parent) : QDialog(parent) {
 
@@ -66,7 +67,20 @@ ViewChangeDialog::ViewChangeDialog(QWidget *parent) : QDialog(parent) {
         viewChangeLayout->addWidget(sizeTypeFrame);
         viewChangeLayout->addWidget(pixelValFrame);
 
+        QFrame *buttonsFrame = new QFrame(mainFrame);
+        QHBoxLayout *buttonsLayout = new QHBoxLayout(buttonsFrame);
+
+            resetBtn = new QPushButton("Reset", buttonsFrame);
+            resetBtn->setFocusPolicy(Qt::NoFocus);
+            QFrame *space = new QFrame(buttonsFrame);
+            confirmBtn = new QPushButton("Confirm", buttonsFrame);
+
+        buttonsLayout->addWidget(resetBtn, 0);
+        buttonsLayout->addWidget(space, 1);
+        buttonsLayout->addWidget(confirmBtn, 0);
+
     mainLayout->addWidget(viewChangeFrame);
+    mainLayout->addWidget(buttonsFrame);
 
     mainFrame->adjustSize();
     this->setFixedSize(mainFrame->sizeHint());

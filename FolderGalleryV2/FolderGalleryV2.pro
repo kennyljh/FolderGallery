@@ -28,3 +28,5 @@ SOURCES += \
 
 RESOURCES += \
     resources.qrc
+
+RC_ICONS = fgicon-32.ico
