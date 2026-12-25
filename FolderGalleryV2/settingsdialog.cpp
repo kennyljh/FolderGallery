@@ -56,12 +56,14 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog (parent) {
         cardRatioLayout->addWidget(cardRatioLnEdit, 0);
         cardRatioLayout->setSpacing(10);
 
-        QFrame *saveDirFrame = new QFrame(mainFrame);
-        QHBoxLayout *saveDirLayout = new QHBoxLayout(saveDirFrame);
+        QFrame *checkboxFrame = new QFrame(mainFrame);
+        QVBoxLayout *checkboxLayout = new QVBoxLayout(checkboxFrame);
 
-            saveDirChkBox = new QCheckBox("Save last directory", mainFrame);
+            saveDirChkBox = new QCheckBox("Save last directory", checkboxFrame);
+            showEmptyDirChkBox = new QCheckBox("Show empty folders", checkboxFrame);
 
-        saveDirLayout->addWidget(saveDirChkBox, Qt::AlignLeft);
+        checkboxLayout->addWidget(saveDirChkBox, Qt::AlignLeft);
+        checkboxLayout->addWidget(showEmptyDirChkBox, Qt::AlignLeft);
 
         QFrame *buttonsFrame = new QFrame(mainFrame);
         QHBoxLayout *buttonsLayout = new QHBoxLayout(buttonsFrame);
@@ -84,7 +86,7 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog (parent) {
     mainLayout->addWidget(cardSwapFrame, Qt::AlignCenter);
     mainLayout->addWidget(previewAmountFrame, Qt::AlignCenter);
     mainLayout->addWidget(cardRatioFrame, Qt::AlignCenter);
-    mainLayout->addWidget(saveDirFrame, Qt::AlignCenter);
+    mainLayout->addWidget(checkboxFrame, Qt::AlignCenter);
     mainLayout->addWidget(buttonsFrame, Qt::AlignCenter);
 
     mainFrame->adjustSize();
@@ -107,6 +109,7 @@ void SettingsDialog::writeSettings() {
     settings.setValue("cardPreviewAmount", previewAmountLnEdt->text().toInt());
     settings.setValue("cardRatio", cardRatioLnEdit->text());
     settings.setValue("saveDirCheck", saveDirChkBox->isChecked());
+    settings.setValue("showEmptyDir", showEmptyDirChkBox->isChecked());
     settings.endGroup();
 
     QMetaObject::invokeMethod(this, [this](){
@@ -125,6 +128,7 @@ void SettingsDialog::readSettings() {
     previewAmountLnEdt->setText(settings.value("cardPreviewAmount").toString());
     cardRatioLnEdit->setText(settings.value("cardRatio").toString());
     saveDirChkBox->setChecked(settings.value("saveDirCheck").toBool());
+    showEmptyDirChkBox->setChecked(settings.value("showEmptyDir").toBool());
     settings.endGroup();
 }
 
@@ -136,7 +140,8 @@ void SettingsDialog::hardResetSettings() {
     settings.setValue("cardSwapTiming", 2500);
     settings.setValue("cardPreviewAmount", 3);
     settings.setValue("cardRatio", "1.414");
-    settings.setValue("saveDirCheck", false);
+    settings.setValue("saveDirCheck", true);
+    settings.setValue("showEmptyDir", false);
     settings.endGroup();
 }
 
@@ -145,7 +150,8 @@ void SettingsDialog::softResetSettings() {
     swapTimingLnEdt->setText("2500");
     previewAmountLnEdt->setText("3");
     cardRatioLnEdit->setText("1.414");
-    saveDirChkBox->setChecked(false);
+    saveDirChkBox->setChecked(true);
+    showEmptyDirChkBox->setChecked(false);
 }
 
 

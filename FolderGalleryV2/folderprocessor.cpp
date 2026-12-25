@@ -8,6 +8,7 @@
 #include <QMap>
 #include <QImageReader>
 #include <QMetaObject>
+#include <QSettings>
 
 FolderProcessor::FolderProcessor(QWidget *parent) : QObject(parent) {}
 
@@ -41,7 +42,9 @@ void FolderProcessor::processDirAsync(const QString dir){
             QDir fdir(folder.absoluteFilePath());
             QFileInfoList files = fdir.entryInfoList(formats, QDir::Files, QDir::Name);
 
-            if (files.isEmpty()) continue;
+            // skip empty folders based on settings
+            QSettings settings;
+            if (!settings.value("settings/showEmptyDir").toBool() && files.isEmpty()) continue;
 
             for (QFileInfo file : files) {
 

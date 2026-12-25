@@ -195,7 +195,6 @@ void GalleryWindow::resizeEvent(QResizeEvent *event) {
     settings.beginGroup("galleryWindow");
     settings.setValue("width", event->size().width());
     settings.setValue("height", event->size().height());
-    qDebug() << event->size().width() << event->size().height();
     settings.endGroup();
 }
 

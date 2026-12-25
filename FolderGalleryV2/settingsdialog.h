@@ -22,6 +22,7 @@ class SettingsDialog : public QDialog {
         QLineEdit *previewAmountLnEdt;
         QLineEdit *cardRatioLnEdit;
         QCheckBox *saveDirChkBox;
+        QCheckBox *showEmptyDirChkBox;
         QPushButton *resetBtn;
         QPushButton *confirmBtn;
 
