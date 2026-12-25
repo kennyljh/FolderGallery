@@ -10,62 +10,56 @@
 #include <QLineEdit>
 #include <QCheckBox>
 #include <QPushButton>
+#include <QGridLayout>
 
 ViewChangeDialog::ViewChangeDialog(QWidget *parent) : QDialog(parent) {
 
-    setWindowTitle("View Change");
+    setWindowTitle("Change Card View");
 
     QFrame *mainFrame = new QFrame(this);
     QVBoxLayout *mainLayout = new QVBoxLayout(mainFrame);
 
         QFrame *viewChangeFrame = new QFrame(mainFrame);
-        viewChangeFrame->setFrameStyle(QFrame::StyledPanel | QFrame::Plain);
-        QHBoxLayout *viewChangeLayout = new QHBoxLayout(viewChangeFrame);
+        viewChangeFrame->setContentsMargins(10, 0, 10, 0);
+        QGridLayout *viewChangeLayout = new QGridLayout(viewChangeFrame);
+        viewChangeLayout->setHorizontalSpacing(25);
+        viewChangeLayout->setVerticalSpacing(10);
+        viewChangeLayout->setColumnStretch(0, 1);
+        viewChangeLayout->setColumnStretch(1, 1);
 
-            QFrame *sizeTypeFrame = new QFrame(viewChangeFrame);
-            QVBoxLayout *sizeTypeLayout = new QVBoxLayout(sizeTypeFrame);
-            sizeTypeLayout->setSpacing(8);
+            QLabel *sizeTypeLabel = new QLabel("Size Type", viewChangeFrame);
+            sizeTypeLabel->setAlignment(Qt::AlignRight);
+            sizeTypeBtnGrp = new QButtonGroup(viewChangeFrame);
+            sizeTypeBtnGrp->setExclusive(true);
 
-                QLabel *sizeTypeLabel = new QLabel("Size Type", sizeTypeFrame);
-                sizeTypeLabel->setAlignment(Qt::AlignRight);
-                sizeTypeBtnGrp = new QButtonGroup(sizeTypeFrame);
-                sizeTypeBtnGrp->setExclusive(true);
+                QCheckBox *chkBox1 = new QCheckBox("Small", viewChangeFrame);
+                QCheckBox *chkBox2 = new QCheckBox("Medium", viewChangeFrame);
+                QCheckBox *chkBox3 = new QCheckBox("Large", viewChangeFrame);
+                QCheckBox *chkBox4 = new QCheckBox("V. Large", viewChangeFrame);
 
-                    QCheckBox *chkBox1 = new QCheckBox("Small", sizeTypeFrame);
-                    QCheckBox *chkBox2 = new QCheckBox("Medium", sizeTypeFrame);
-                    QCheckBox *chkBox3 = new QCheckBox("Large", sizeTypeFrame);
-                    QCheckBox *chkBox4 = new QCheckBox("V. Large", sizeTypeFrame);
+            sizeTypeBtnGrp->addButton(chkBox1, 1);
+            sizeTypeBtnGrp->addButton(chkBox2, 2);
+            sizeTypeBtnGrp->addButton(chkBox3, 3);
+            sizeTypeBtnGrp->addButton(chkBox4, 4);
 
-                sizeTypeBtnGrp->addButton(chkBox1, 1);
-                sizeTypeBtnGrp->addButton(chkBox2, 2);
-                sizeTypeBtnGrp->addButton(chkBox3, 3);
-                sizeTypeBtnGrp->addButton(chkBox4, 4);
+            QLabel *pixelValLabel = new QLabel("Pixel Value", viewChangeFrame);
+            pixelValLabel->setAlignment(Qt::AlignCenter);
+            lnEdt1 = new QLineEdit(viewChangeFrame);
+            lnEdt2 = new QLineEdit(viewChangeFrame);
+            lnEdt3 = new QLineEdit(viewChangeFrame);
+            lnEdt4 = new QLineEdit(viewChangeFrame);
 
-            sizeTypeLayout->addWidget(sizeTypeLabel, Qt::AlignHCenter);
-            sizeTypeLayout->addWidget(chkBox1, Qt::AlignHCenter);
-            sizeTypeLayout->addWidget(chkBox2, Qt::AlignHCenter);
-            sizeTypeLayout->addWidget(chkBox3, Qt::AlignHCenter);
-            sizeTypeLayout->addWidget(chkBox4, Qt::AlignHCenter);
+        viewChangeLayout->addWidget(sizeTypeLabel, 0, 0);
+        viewChangeLayout->addWidget(chkBox1, 1, 0);
+        viewChangeLayout->addWidget(chkBox2, 2, 0);
+        viewChangeLayout->addWidget(chkBox3, 3, 0);
+        viewChangeLayout->addWidget(chkBox4, 4, 0);
 
-            QFrame *pixelValFrame = new QFrame(viewChangeFrame);
-            QVBoxLayout *pixelValLayout = new QVBoxLayout(pixelValFrame);
-            pixelValLayout->setSpacing(6);
-
-                QLabel *pixelValLabel = new QLabel("Pixel Value", pixelValFrame);
-                pixelValLabel->setAlignment(Qt::AlignCenter);
-                lnEdt1 = new QLineEdit(pixelValFrame);
-                lnEdt2 = new QLineEdit(pixelValFrame);
-                lnEdt3 = new QLineEdit(pixelValFrame);
-                lnEdt4 = new QLineEdit(pixelValFrame);
-
-            pixelValLayout->addWidget(pixelValLabel, Qt::AlignHCenter);
-            pixelValLayout->addWidget(lnEdt1, Qt::AlignHCenter);
-            pixelValLayout->addWidget(lnEdt2, Qt::AlignHCenter);
-            pixelValLayout->addWidget(lnEdt3, Qt::AlignHCenter);
-            pixelValLayout->addWidget(lnEdt4, Qt::AlignHCenter);
-
-        viewChangeLayout->addWidget(sizeTypeFrame);
-        viewChangeLayout->addWidget(pixelValFrame);
+        viewChangeLayout->addWidget(pixelValLabel, 0, 1);
+        viewChangeLayout->addWidget(lnEdt1, 1, 1);
+        viewChangeLayout->addWidget(lnEdt2, 2, 1);
+        viewChangeLayout->addWidget(lnEdt3, 3, 1);
+        viewChangeLayout->addWidget(lnEdt4, 4, 1);
 
         QFrame *buttonsFrame = new QFrame(mainFrame);
         QHBoxLayout *buttonsLayout = new QHBoxLayout(buttonsFrame);

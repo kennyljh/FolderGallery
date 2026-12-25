@@ -10,51 +10,37 @@
 #include <QCheckBox>
 #include <QMargins>
 #include <QSettings>
+#include <QGridLayout>
 
 SettingsDialog::SettingsDialog(QWidget *parent) : QDialog (parent) {
 
     setWindowTitle("Settings");
 
-    QMargins top(10, 10, 10, 2);
-    QMargins mid(10, 2, 10, 2);
-    QMargins bot(10, 2, 10, 10);
-
     QFrame *mainFrame = new QFrame(this);
     QVBoxLayout *mainLayout = new QVBoxLayout(mainFrame);
 
-        QFrame *cardSwapFrame = new QFrame(mainFrame);
-        QHBoxLayout *cardSwapLayout = new QHBoxLayout(cardSwapFrame);
-        cardSwapLayout->setContentsMargins(top);
+        QFrame *userInputFrame = new QFrame(mainFrame);
+        QGridLayout *userInputLayout = new QGridLayout(userInputFrame);
+        userInputLayout->setHorizontalSpacing(10);
 
-            QLabel *cardSwapLabel = new QLabel("Card swap timing (ms)", cardSwapFrame);
-            swapTimingLnEdt = new QLineEdit(cardSwapFrame);
+            QLabel *cardSwapLabel = new QLabel("Card swap timing (ms)", userInputFrame);
+            swapTimingLnEdt = new QLineEdit(userInputFrame);
 
-        cardSwapLayout->addWidget(cardSwapLabel, 1);
-        cardSwapLayout->addWidget(swapTimingLnEdt, 0);
+            QLabel *previewAmountLabel = new QLabel("Card preview amount", userInputFrame);
+            previewAmountLnEdt = new QLineEdit(userInputFrame);
 
-        QFrame *previewAmountFrame = new QFrame(mainFrame);
-        QHBoxLayout *previewAmountLayout = new QHBoxLayout(previewAmountFrame);
-        previewAmountLayout->setContentsMargins(mid);
-
-            QLabel *previewAmountLabel = new QLabel("Card preview amount", previewAmountFrame);
-            previewAmountLnEdt = new QLineEdit(previewAmountFrame);
-
-        previewAmountLayout->addWidget(previewAmountLabel, 1);
-        previewAmountLayout->addWidget(previewAmountLnEdt, 0);
-
-        QFrame *cardRatioFrame = new QFrame(mainFrame);
-        QHBoxLayout *cardRatioLayout = new QHBoxLayout(cardRatioFrame);
-        cardRatioLayout->setContentsMargins(bot);
-
-            QLabel *cardRatioLabel = new QLabel("Card width-to-height ratio", cardRatioFrame);
-            QLabel *widthLabel = new QLabel("1 :", cardRatioFrame);
-            cardRatioLnEdit = new QLineEdit(cardRatioFrame);
+            QLabel *cardRatioLabel = new QLabel("Card width-to-height ratio", userInputFrame);
+            QLabel *widthLabel = new QLabel("1 :", userInputFrame);
+            cardRatioLnEdit = new QLineEdit(userInputFrame);
             cardRatioLnEdit->setMaxLength(5);
 
-        cardRatioLayout->addWidget(cardRatioLabel, 1);
-        cardRatioLayout->addWidget(widthLabel, 0);
-        cardRatioLayout->addWidget(cardRatioLnEdit, 0);
-        cardRatioLayout->setSpacing(10);
+        userInputLayout->addWidget(cardSwapLabel, 0, 0);
+        userInputLayout->addWidget(swapTimingLnEdt, 0, 2);
+        userInputLayout->addWidget(previewAmountLabel, 1, 0);
+        userInputLayout->addWidget(previewAmountLnEdt, 1, 2);
+        userInputLayout->addWidget(cardRatioLabel, 2, 0);
+        userInputLayout->addWidget(widthLabel, 2, 1);
+        userInputLayout->addWidget(cardRatioLnEdit, 2, 2);
 
         QFrame *checkboxFrame = new QFrame(mainFrame);
         QVBoxLayout *checkboxLayout = new QVBoxLayout(checkboxFrame);
@@ -83,9 +69,7 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog (parent) {
         buttonsLayout->addWidget(space, 1);
         buttonsLayout->addWidget(confirmBtn, 0);
 
-    mainLayout->addWidget(cardSwapFrame, Qt::AlignCenter);
-    mainLayout->addWidget(previewAmountFrame, Qt::AlignCenter);
-    mainLayout->addWidget(cardRatioFrame, Qt::AlignCenter);
+    mainLayout->addWidget(userInputFrame, Qt::AlignCenter);
     mainLayout->addWidget(checkboxFrame, Qt::AlignCenter);
     mainLayout->addWidget(buttonsFrame, Qt::AlignCenter);
 

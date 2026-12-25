@@ -52,6 +52,8 @@ class SettingsDialog : public QDialog {
          * @param msg - message to send
          */
         void success(const QString msg);
+
+        void settingsChanged();
 };
 
 #endif // SETTINGSDIALOG_H
