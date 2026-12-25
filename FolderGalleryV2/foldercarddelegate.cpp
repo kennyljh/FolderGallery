@@ -9,28 +9,28 @@
 #include <QRect>
 #include <QFontMetrics>
 
-FolderCardDelegate::FolderCardDelegate(QWidget *parent) : QStyledItemDelegate(parent) {}
-
-QSize FolderCardDelegate::sizeHint(const QStyleOptionViewItem &option,
-                                    const QModelIndex &index) const{
+FolderCardDelegate::FolderCardDelegate(QWidget *parent) : QStyledItemDelegate(parent) {
 
     QSettings settings;
     settings.beginGroup("settings");
-    float ratio = settings.value("cardRatio").toFloat();
+    cardRatio = std::round(settings.value("cardRatio").toFloat() * 1000.0) / 1000.0;
+    imageWidth = 135;
     settings.endGroup();
+}
 
-    ratio = std::round(ratio * 1000.0) / 1000.0;
+QSize FolderCardDelegate::sizeHint(const QStyleOptionViewItem &option,
+                                    const QModelIndex &index) const{
 
     QFontMetrics metrics(option.font);
 
     int totalHeight =
         PADDING +
-        IMAGEWIDTH * ratio +
+        imageWidth * cardRatio +
         PIXMAPNAMEPADDING +
         metrics.height() +
         PADDING;
 
-    return QSize(IMAGEWIDTH + PADDING * 2, totalHeight);
+    return QSize(imageWidth + PADDING * 2, totalHeight);
 }
 
 void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option,
@@ -38,17 +38,12 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
 
     QStyledItemDelegate::paint(painter, option, index);
 
-    QSettings settings;
-    settings.beginGroup("settings");
-    float ratio = settings.value("cardRatio").toFloat();
-    settings.endGroup();
-
     painter->save();
 
     QRect itemRect = option.rect;
 
     // adding pixmap for future render
-    QPixmap pixmap(IMAGEWIDTH, IMAGEWIDTH * ratio);
+    QPixmap pixmap(imageWidth, imageWidth * cardRatio);
     pixmap.fill(QColor(74, 74, 74, 50));
 
     QRect imageRect(

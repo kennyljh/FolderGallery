@@ -9,25 +9,38 @@
 class FolderCardDelegate : public QStyledItemDelegate {
     Q_OBJECT
 
-    // TODO - remove
-    int IMAGEWIDTH = 135;
-
-    // padding for pixmap and name
-    int PADDING = 5;
-
-    // padding between pixmap and name
-    int PIXMAPNAMEPADDING = 10;
-
     public:
         explicit FolderCardDelegate(QWidget *parent = nullptr);
 
+        /**
+         * @brief sizeHint - returns size of item
+         * @param option - given style option
+         * @param index - given item index
+         * @return
+         */
         QSize sizeHint(const QStyleOptionViewItem &option,
                         const QModelIndex &index) const override;
 
+        /**
+         * @brief paint - paints items based on implemented style
+         * @param painter - given painter
+         * @param option - given style option
+         * @param index - given item index
+         */
         void paint(QPainter *painter, const QStyleOptionViewItem &option,
                     const QModelIndex &index) const override;
 
     private:
+        int imageWidth;
+
+        float cardRatio;
+
+        // padding for pixmap and name
+        int PADDING = 5;
+
+        // padding between pixmap and name
+        int PIXMAPNAMEPADDING = 10;
+
         // placeholder image for unrendered folder pixmaps
         QPixmap placeholder = QPixmap(":/icons/logo.png").scaled(
                                 QSize(64, 64), Qt::KeepAspectRatio);
