@@ -109,7 +109,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
             manager->initView(foldersLstView);
             connect(foldersLstView->verticalScrollBar(), &QScrollBar::valueChanged,
-                        manager, &RenderManager::scrollBarMoved);
+                        manager, &RenderManager::startRenderTimer);
 
         galleryLayout->addWidget(foldersLstView, 1);
 

@@ -4,6 +4,7 @@
 #include <QListView>
 #include <QSet>
 #include <QPersistentModelIndex>
+#include <QTimer>
 
 /**
  * @brief The RenderManager class - responsible for deciding
@@ -25,7 +26,19 @@ class RenderManager : public QObject {
         QListView *view;
 
         /**
-         * @brief indexStore - stores persistent model indeces
+         * @brief visibilityThreshold - time (ms) required for an item
+         * to remain visible before becoming eligible for rendering
+         */
+        int visibilityThreshold = 500;
+
+        /**
+         * @brief renderTimer - compares old and new model indexes after
+         * timeout and signals the rendering of intersecting indeces
+         */
+        QTimer *renderTimer;
+
+        /**
+         * @brief indexStore - stores initial persistent model indeces
          */
         QSet<QPersistentModelIndex> indexStore;
 
@@ -38,7 +51,20 @@ class RenderManager : public QObject {
         QSet<QPersistentModelIndex> getVisibleIndex(QListView *view);
 
     public slots:
-        void scrollBarMoved();
+        /**
+         * @brief startRenderTimer - start the timer used for deciding
+         * if an item is visible for long enough to qualify for
+         * rendering
+         */
+        void startRenderTimer();
+
+    signals:
+        /**
+         * @brief indecesToRender - emitted when the manager decides that
+         * certain item indeces require pixmap rendering
+         * @param indeces - item indeces to render
+         */
+        void indecesToRender(QSet<QPersistentModelIndex> indeces);
 
 };
 

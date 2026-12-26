@@ -5,11 +5,18 @@
 #include <QRect>
 #include <QTimer>
 #include <QModelIndex>
+#include <QPersistentModelIndex>
 
 RenderManager::RenderManager(QWidget *parent) : QObject(parent) {
 
+    renderTimer = new QTimer(this);
+    renderTimer->setSingleShot(true);
 
+    connect(renderTimer, &QTimer::timeout, this, [this](){
 
+        QSet<QPersistentModelIndex> freshIndeces = getVisibleIndex(view);
+        emit indecesToRender(freshIndeces.intersect(indexStore));
+    });
 }
 
 void RenderManager::initView(QListView *view) {
@@ -54,10 +61,10 @@ QSet<QPersistentModelIndex> RenderManager::getVisibleIndex(QListView *view) {
     return indeces;
 }
 
-void RenderManager::scrollBarMoved() {
+void RenderManager::startRenderTimer() {
 
-    QSet<QPersistentModelIndex> indeces = getVisibleIndex(view);
-    qDebug() << indeces.size() << "visible items";
+    indexStore = getVisibleIndex(view);
+    renderTimer->start(visibilityThreshold);
 }
 
 
