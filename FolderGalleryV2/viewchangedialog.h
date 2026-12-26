@@ -7,6 +7,7 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QCheckBox>
+#include <QMap>
 
 /**
  * @brief The ViewChangeDialog class - a dialog displaying preferences
@@ -36,6 +37,20 @@ class ViewChangeDialog : public QDialog {
 
         QPushButton *resetBtn;
         QPushButton *confirmBtn;
+
+        /**
+         * @brief The CheckBoxToLineEdit class - links a checkbox pointer to its
+         * corresponding lineedit pointer
+         */
+        struct CheckBoxToLineEdit {
+            QCheckBox *checkbox;
+            QLineEdit *lineedit;
+        };
+
+        /**
+         * @brief idToCombo - maps ids to the checkbox/lineedit pointer combo
+         */
+        QMap<int, CheckBoxToLineEdit> idToCombo;
 
         /**
          * @brief writeView - write card view preferences to settings

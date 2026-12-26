@@ -44,6 +44,12 @@ class FolderCardDelegate : public QStyledItemDelegate {
         // placeholder image for unrendered folder pixmaps
         QPixmap placeholder = QPixmap(":/icons/logo.png").scaled(
                                 QSize(64, 64), Qt::KeepAspectRatio);
+
+    public slots:
+        /**
+         * @brief readSettings - read settings for view or application changes
+         */
+        void readSettings();
 };
 
 #endif // FOLDERCARDDELEGATE_H

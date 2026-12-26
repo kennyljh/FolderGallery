@@ -51,6 +51,11 @@ ViewChangeDialog::ViewChangeDialog(QWidget *parent) : QDialog(parent) {
             lnEdt3 = new QLineEdit(viewChangeFrame);
             lnEdt4 = new QLineEdit(viewChangeFrame);
 
+            idToCombo.insert(1, CheckBoxToLineEdit{chkBox1, lnEdt1});
+            idToCombo.insert(2, CheckBoxToLineEdit{chkBox2, lnEdt2});
+            idToCombo.insert(3, CheckBoxToLineEdit{chkBox3, lnEdt3});
+            idToCombo.insert(4, CheckBoxToLineEdit{chkBox1, lnEdt4});
+
         viewChangeLayout->addWidget(sizeTypeLabel, 0, 0);
         viewChangeLayout->addWidget(chkBox1, 1, 0);
         viewChangeLayout->addWidget(chkBox2, 2, 0);
@@ -99,7 +104,8 @@ void ViewChangeDialog::writeSettings() {
 
     QSettings settings;
     settings.beginGroup("settings");
-    settings.setValue("selectedSize", sizeTypeBtnGrp->checkedId());
+    settings.setValue("selectedSizeId", sizeTypeBtnGrp->checkedId());
+    settings.setValue("selectedSizeVal", idToCombo.value(sizeTypeBtnGrp->checkedId()).lineedit->text().toInt());
     settings.setValue("size1", lnEdt1->text().toInt());
     settings.setValue("size2", lnEdt2->text().toInt());
     settings.setValue("size3", lnEdt3->text().toInt());
@@ -109,6 +115,7 @@ void ViewChangeDialog::writeSettings() {
     QMetaObject::invokeMethod(this, [this](){
 
         emit success("Card view preferences successfully written.");
+        emit settingsChanged();
         accept();
     }, Qt::QueuedConnection);
 
@@ -122,20 +129,7 @@ void ViewChangeDialog::readSettings() {
     lnEdt2->setText(settings.value("size2").toString());
     lnEdt3->setText(settings.value("size3").toString());
     lnEdt4->setText(settings.value("size4").toString());
-    switch (settings.value("selectedSize").toInt()) {
-        case 1:
-            chkBox1->setChecked(true);
-            break;
-        case 2:
-            chkBox2->setChecked(true);
-            break;
-        case 3:
-            chkBox3->setChecked(true);
-            break;
-        case 4:
-            chkBox4->setChecked(true);
-            break;
-    }
+    idToCombo.value(settings.value("selectedSizeId").toInt()).checkbox->setChecked(true);
     settings.endGroup();
 }
 
@@ -143,7 +137,8 @@ void ViewChangeDialog::hardResetSettings() {
 
     QSettings settings;
     settings.beginGroup("settings");
-    settings.setValue("selectedSize", 2);
+    settings.setValue("selectedSizeId", 2);
+    settings.setValue("selectedSizeVal", 135);
     settings.setValue("size1", 90);
     settings.setValue("size2", 135);
     settings.setValue("size3", 210);

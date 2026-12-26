@@ -155,6 +155,8 @@ void GalleryWindow::openSettings() {
 
     connect(dialog, &SettingsDialog::success,
                 this, &GalleryWindow::showMessage);
+    connect(dialog, &SettingsDialog::settingsChanged,
+                delegate, &FolderCardDelegate::readSettings);
 
     dialog->exec();
 }
@@ -197,6 +199,8 @@ void GalleryWindow::openViewChange() {
 
     connect(dialog, &ViewChangeDialog::success,
                 this, &GalleryWindow::showMessage);
+    connect(dialog, &ViewChangeDialog::settingsChanged,
+                delegate, &FolderCardDelegate::readSettings);
 
     dialog->exec();
 }

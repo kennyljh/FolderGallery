@@ -97,7 +97,9 @@ void SettingsDialog::writeSettings() {
     settings.endGroup();
 
     QMetaObject::invokeMethod(this, [this](){
+
         emit success("Settings successfully written.");
+        emit settingsChanged();
         accept();
     }, Qt::QueuedConnection);
 }

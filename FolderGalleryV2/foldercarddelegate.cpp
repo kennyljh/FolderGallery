@@ -11,11 +11,7 @@
 
 FolderCardDelegate::FolderCardDelegate(QWidget *parent) : QStyledItemDelegate(parent) {
 
-    QSettings settings;
-    settings.beginGroup("settings");
-    cardRatio = std::round(settings.value("cardRatio").toFloat() * 1000.0) / 1000.0;
-    imageWidth = 135;
-    settings.endGroup();
+    readSettings();
 }
 
 QSize FolderCardDelegate::sizeHint(const QStyleOptionViewItem &option,
@@ -79,4 +75,15 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
     painter->drawText(nameRect, Qt::AlignCenter, elided);
 
     painter->restore();
+}
+
+void FolderCardDelegate::readSettings() {
+
+    QSettings settings;
+    settings.beginGroup("settings");
+    imageWidth = settings.value("selectedSizeVal").toInt();
+    cardRatio = std::round(settings.value("cardRatio").toFloat() * 1000.0) / 1000.0;
+    settings.endGroup();
+
+    emit sizeHintChanged(QModelIndex{});
 }
