@@ -4,6 +4,8 @@
 #include <QStyledItemDelegate>
 #include <QSettings>
 #include <QPixmap>
+#include <QHash>
+#include <QPersistentModelIndex>
 
 class FolderCardDelegate : public QStyledItemDelegate {
     Q_OBJECT
@@ -42,6 +44,8 @@ class FolderCardDelegate : public QStyledItemDelegate {
         // placeholder image for unrendered folder pixmaps
         QPixmap placeholder = QPixmap(":/icons/logo.png").scaled(
                                 QSize(64, 64), Qt::KeepAspectRatio);
+
+        QHash<QString, QPixmap> folderNameToPixmapCache;
 
     public slots:
         /**

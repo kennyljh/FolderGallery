@@ -13,6 +13,7 @@ HEADERS += \
     folderwindow.h \
     gallerywindow.h \
     rendermanager.h \
+    renderworker.h \
     settingsdialog.h \
     viewchangedialog.h
 
@@ -25,6 +26,7 @@ SOURCES += \
     gallerywindow.cpp \
     main.cpp \
     rendermanager.cpp \
+    renderworker.cpp \
     settingsdialog.cpp \
     viewchangedialog.cpp
 

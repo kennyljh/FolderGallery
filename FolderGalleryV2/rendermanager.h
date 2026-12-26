@@ -43,12 +43,12 @@ class RenderManager : public QObject {
         QSet<QPersistentModelIndex> indexStore;
 
         /**
-         * @brief getVisibleIndex - returns persistent model indeces
+         * @brief getVisibleIndexSet - returns persistent model indeces
          * that are visible in the given view
-         * @param view
+         * @param view - given QListView
          * @return - visible persistent model indeces
          */
-        QSet<QPersistentModelIndex> getVisibleIndex(QListView *view);
+        QSet<QPersistentModelIndex> getVisibleIndexSet(QListView *view);
 
     public slots:
         /**

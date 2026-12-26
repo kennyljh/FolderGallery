@@ -14,7 +14,7 @@ RenderManager::RenderManager(QWidget *parent) : QObject(parent) {
 
     connect(renderTimer, &QTimer::timeout, this, [this](){
 
-        QSet<QPersistentModelIndex> freshIndeces = getVisibleIndex(view);
+        QSet<QPersistentModelIndex> freshIndeces = getVisibleIndexSet(view);
         emit indecesToRender(freshIndeces.intersect(indexStore));
     });
 }
@@ -24,7 +24,7 @@ void RenderManager::initView(QListView *view) {
     this->view = view;
 }
 
-QSet<QPersistentModelIndex> RenderManager::getVisibleIndex(QListView *view) {
+QSet<QPersistentModelIndex> RenderManager::getVisibleIndexSet(QListView *view) {
 
     if (!view) {
 
@@ -63,7 +63,7 @@ QSet<QPersistentModelIndex> RenderManager::getVisibleIndex(QListView *view) {
 
 void RenderManager::startRenderTimer() {
 
-    indexStore = getVisibleIndex(view);
+    indexStore = getVisibleIndexSet(view);
     renderTimer->start(VISIBILITYTHRESHOLD);
 }
 

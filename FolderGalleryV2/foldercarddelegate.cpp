@@ -8,6 +8,7 @@
 #include <QFileInfo>
 #include <QRect>
 #include <QFontMetrics>
+#include <QMetaObject>
 
 FolderCardDelegate::FolderCardDelegate(QWidget *parent) : QStyledItemDelegate(parent) {
 
@@ -38,33 +39,46 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
 
     QRect itemRect = option.rect;
 
-    // adding pixmap for future render
-    QPixmap pixmap(imageWidth, imageWidth * cardRatio);
-    pixmap.fill(QColor(74, 74, 74, 50));
-
+    // calculating image rectangle
     QRect imageRect(
-        itemRect.left() + (itemRect.width() - pixmap.width()) / 2,
+        itemRect.left() + (itemRect.width() - imageWidth) / 2,
         itemRect.top() + PADDING,
-        pixmap.width(),
-        pixmap.height());
-
-    painter->drawPixmap(imageRect, pixmap);
-
-    // TODO check cache before placeholder
-    // adding placeholder image before pixmap render
-    QRect placeholderRect(
-        imageRect.left() + (imageRect.width() - placeholder.width()) / 2,
-        imageRect.top() + (imageRect.height() - placeholder.height()) / 2,
-        placeholder.width(),
-        placeholder.height()
+        imageWidth,
+        imageWidth * cardRatio
     );
 
-    painter->drawPixmap(placeholderRect, placeholder);
+    QFileInfo folderMetadata = index.data(Qt::UserRole).value<QFileInfo>();
+
+    // add rendered image from cache
+    if (folderNameToPixmapCache.contains(folderMetadata.fileName())) {
+
+        painter->drawPixmap(imageRect, folderNameToPixmapCache.value(folderMetadata.fileName()));
+    }
+    // adding placeholder pixmap and image if not in cache
+    else {
+
+        QPixmap pixmap(imageWidth, imageWidth * cardRatio);
+        pixmap.fill(QColor(74, 74, 74, 50));
+
+        painter->drawPixmap(imageRect, pixmap);
+
+        QRect placeholderRect(
+            imageRect.left() + (imageRect.width() - placeholder.width()) / 2,
+            imageRect.top() + (imageRect.height() - placeholder.height()) / 2,
+            placeholder.width(),
+            placeholder.height()
+        );
+
+        painter->drawPixmap(placeholderRect, placeholder);
+    }
 
     // adding item name
-    QFileInfo folderMetadata = index.data(Qt::UserRole).value<QFileInfo>();
     QFontMetrics metrics(option.font);
-    QString elided = metrics.elidedText(folderMetadata.fileName(), Qt::ElideMiddle, itemRect.width() - PADDING * 2);
+    QString elided = metrics.elidedText(
+        folderMetadata.fileName(),
+        Qt::ElideMiddle,
+        itemRect.width() - PADDING * 2
+    );
 
     QRect nameRect(
         itemRect.left() + PADDING,
