@@ -7,6 +7,7 @@
 #include <QPushButton>
 #include <QCheckBox>
 #include <QMap>
+#include <QIntValidator>
 
 /**
  * @brief The ViewChangeDialog class - a dialog displaying preferences
@@ -29,6 +30,8 @@ class ViewChangeDialog : public QDialog {
         QCheckBox *chkBox3;
         QCheckBox *chkBox4;
 
+        QIntValidator *intValidator;
+
         QLineEdit *lnEdt1;
         QLineEdit *lnEdt2;
         QLineEdit *lnEdt3;
@@ -36,6 +39,8 @@ class ViewChangeDialog : public QDialog {
 
         QPushButton *resetBtn;
         QPushButton *confirmBtn;
+
+        int MINCARDWIDTH = 64;
 
         /**
          * @brief The CheckBoxToLineEdit class - links a checkbox pointer to its

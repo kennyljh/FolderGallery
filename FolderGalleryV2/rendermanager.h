@@ -26,10 +26,10 @@ class RenderManager : public QObject {
         QListView *view;
 
         /**
-         * @brief visibilityThreshold - time (ms) required for an item
+         * @brief VISIBILITYTHRESHOLD - time (ms) required for an item
          * to remain visible before becoming eligible for rendering
          */
-        int visibilityThreshold = 500;
+        int VISIBILITYTHRESHOLD = 500;
 
         /**
          * @brief renderTimer - compares old and new model indexes after

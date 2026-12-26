@@ -64,7 +64,7 @@ QSet<QPersistentModelIndex> RenderManager::getVisibleIndex(QListView *view) {
 void RenderManager::startRenderTimer() {
 
     indexStore = getVisibleIndex(view);
-    renderTimer->start(visibilityThreshold);
+    renderTimer->start(VISIBILITYTHRESHOLD);
 }
 
 

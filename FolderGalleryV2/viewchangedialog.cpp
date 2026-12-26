@@ -13,6 +13,7 @@
 #include <QGridLayout>
 #include <QSettings>
 #include <QMetaObject>
+#include <QIntValidator>
 
 ViewChangeDialog::ViewChangeDialog(QWidget *parent) : QDialog(parent) {
 
@@ -46,10 +47,17 @@ ViewChangeDialog::ViewChangeDialog(QWidget *parent) : QDialog(parent) {
 
             QLabel *pixelValLabel = new QLabel("Pixel Value", viewChangeFrame);
             pixelValLabel->setAlignment(Qt::AlignCenter);
+
+            intValidator = new QIntValidator(64, 999, this);
+
             lnEdt1 = new QLineEdit(viewChangeFrame);
+            lnEdt1->setValidator(intValidator);
             lnEdt2 = new QLineEdit(viewChangeFrame);
+            lnEdt2->setValidator(intValidator);
             lnEdt3 = new QLineEdit(viewChangeFrame);
+            lnEdt3->setValidator(intValidator);
             lnEdt4 = new QLineEdit(viewChangeFrame);
+            lnEdt4->setValidator(intValidator);
 
             idToCombo.insert(1, CheckBoxToLineEdit{chkBox1, lnEdt1});
             idToCombo.insert(2, CheckBoxToLineEdit{chkBox2, lnEdt2});
@@ -101,6 +109,12 @@ void ViewChangeDialog::reset() {
 }
 
 void ViewChangeDialog::writeSettings() {
+
+    for (int id : idToCombo.keys()) {
+        if (idToCombo.value(id).lineedit->text().toInt() < MINCARDWIDTH){
+            idToCombo.value(id).lineedit->setText(QString::number(MINCARDWIDTH));
+        }
+    }
 
     QSettings settings;
     settings.beginGroup("settings");

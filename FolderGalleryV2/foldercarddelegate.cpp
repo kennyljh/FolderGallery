@@ -50,6 +50,7 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
 
     painter->drawPixmap(imageRect, pixmap);
 
+    // TODO check cache before placeholder
     // adding placeholder image before pixmap render
     QRect placeholderRect(
         imageRect.left() + (imageRect.width() - placeholder.width()) / 2,
