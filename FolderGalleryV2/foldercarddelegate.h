@@ -47,7 +47,8 @@ class FolderCardDelegate : public QStyledItemDelegate {
 
     public slots:
         /**
-         * @brief readSettings - read settings for view or application changes
+         * @brief readSettings - read settings for view or application
+         * changes and emits sizeHintChanged
          */
         void readSettings();
 };

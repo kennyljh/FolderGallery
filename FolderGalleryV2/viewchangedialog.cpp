@@ -54,7 +54,7 @@ ViewChangeDialog::ViewChangeDialog(QWidget *parent) : QDialog(parent) {
             idToCombo.insert(1, CheckBoxToLineEdit{chkBox1, lnEdt1});
             idToCombo.insert(2, CheckBoxToLineEdit{chkBox2, lnEdt2});
             idToCombo.insert(3, CheckBoxToLineEdit{chkBox3, lnEdt3});
-            idToCombo.insert(4, CheckBoxToLineEdit{chkBox1, lnEdt4});
+            idToCombo.insert(4, CheckBoxToLineEdit{chkBox4, lnEdt4});
 
         viewChangeLayout->addWidget(sizeTypeLabel, 0, 0);
         viewChangeLayout->addWidget(chkBox1, 1, 0);
