@@ -26,6 +26,7 @@
 #include <QImage>
 #include <QPixmap>
 #include <QIcon>
+#include <QScrollBar>
 
 GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
@@ -39,6 +40,8 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
     model = new QStandardItemModel(this);
     delegate = new FolderCardDelegate(this);
+
+    manager = new RenderManager(this);
 
     QFrame *mainFrame = new QFrame(this);
     QVBoxLayout *mainLayout = new QVBoxLayout(mainFrame);
@@ -104,6 +107,10 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
             foldersLstView->setResizeMode(QListView::Adjust);
             foldersLstView->setDragEnabled(false);
 
+            manager->initView(foldersLstView);
+            connect(foldersLstView->verticalScrollBar(), &QScrollBar::valueChanged,
+                        manager, &RenderManager::scrollBarMoved);
+
         galleryLayout->addWidget(foldersLstView, 1);
 
     mainLayout->addWidget(topBarFrame, 0);
@@ -162,7 +169,7 @@ void GalleryWindow::openSettings() {
 }
 
 void GalleryWindow::initModelDataAsync(
-    const QMap<QString, FolderProcessor::folderMetadata> &folderNamesToMetadata) {
+    const QMap<QString, FolderProcessor::folderMetadata> folderNamesToMetadata) {
 
     if (!model) {
         qDebug() << "Model not initiated?";

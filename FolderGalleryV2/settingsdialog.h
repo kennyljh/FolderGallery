@@ -2,7 +2,6 @@
 #define SETTINGSDIALOG_H
 
 #include <QDialog>
-#include <QWidget>
 #include <QLineEdit>
 #include <QCheckBox>
 #include <QPushButton>

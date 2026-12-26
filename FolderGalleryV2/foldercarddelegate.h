@@ -2,13 +2,11 @@
 #define FOLDERCARDDELEGATE_H
 
 #include <QStyledItemDelegate>
-#include <QWidget>
 #include <QSettings>
 #include <QPixmap>
 
 class FolderCardDelegate : public QStyledItemDelegate {
     Q_OBJECT
-
     public:
         explicit FolderCardDelegate(QWidget *parent = nullptr);
 

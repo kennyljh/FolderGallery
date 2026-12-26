@@ -35,7 +35,7 @@ class FolderProcessor : public QObject {
          * @param folderNamesToMetadata - pased by the signal
          */
         void dirProcessDone(const QMap<QString,
-                            FolderProcessor::folderMetadata> &folderNamesToMetadata);
+                            FolderProcessor::folderMetadata> folderNamesToMetadata);
 
         /**
          * @brief success - emitted on processing success

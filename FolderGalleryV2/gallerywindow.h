@@ -3,6 +3,7 @@
 
 #include "folderprocessor.h"
 #include "foldercarddelegate.h"
+#include "rendermanager.h"
 
 #include <QMainWindow>
 #include <QPushButton>
@@ -28,6 +29,8 @@ class GalleryWindow : public QMainWindow {
         QListView *foldersLstView;
         QStandardItemModel *model;
         FolderCardDelegate *delegate;
+
+        RenderManager *manager;
 
     signals:
         /**
@@ -67,7 +70,7 @@ class GalleryWindow : public QMainWindow {
          * @param folderNamesToMetadata
          */
         void initModelDataAsync(
-            const QMap<QString, FolderProcessor::folderMetadata> &folderNamesToMetadata);
+            const QMap<QString, FolderProcessor::folderMetadata> folderNamesToMetadata);
 
         /**
          * @brief openViewChange - opens the view change dialog

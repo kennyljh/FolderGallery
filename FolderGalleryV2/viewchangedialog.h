@@ -1,7 +1,6 @@
 #ifndef VIEWCHANGEDIALOG_H
 #define VIEWCHANGEDIALOG_H
 
-#include <QWidget>
 #include <QDialog>
 #include <QButtonGroup>
 #include <QLineEdit>
