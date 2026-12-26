@@ -54,7 +54,7 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
 
         painter->drawPixmap(imageRect, folderNameToPixmapCache.value(folderMetadata.fileName()));
     }
-    // adding placeholder pixmap and image if not in cache
+    // add placeholder pixmap and image if not in cache
     else {
 
         QPixmap pixmap(imageWidth, imageWidth * cardRatio);
@@ -102,3 +102,41 @@ void FolderCardDelegate::readSettings() {
 
     emit sizeHintChanged(QModelIndex{});
 }
+
+void FolderCardDelegate::indecesToVerify(QSet<QPersistentModelIndex> indeces) {
+
+    QSet<QPersistentModelIndex> verifiedIndices;
+
+    for (QPersistentModelIndex pIndex : indeces) {
+
+        QFileInfo folderMetadata = pIndex.data(Qt::UserRole).value<QFileInfo>();
+
+        if (folderNameToPixmapCache.contains(folderMetadata.fileName()) &&
+            folderNameToPixmapCache.value(folderMetadata.fileName()).width() == imageWidth) {
+
+            continue;
+        }
+        verifiedIndices.insert(pIndex);
+    }
+
+    QMetaObject::invokeMethod(this, [this, verifiedIndices](){
+
+        emit indecesToRender(verifiedIndices);
+    });
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -43,6 +43,11 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
     manager = new RenderManager(this);
 
+    connect(manager, &RenderManager::verifyIndecesToRender,
+                delegate, &FolderCardDelegate::indecesToVerify);
+    connect(delegate, &FolderCardDelegate::indecesToRender,
+                manager, &RenderManager::confirmIndecesToRender);
+
     QFrame *mainFrame = new QFrame(this);
     QVBoxLayout *mainLayout = new QVBoxLayout(mainFrame);
 

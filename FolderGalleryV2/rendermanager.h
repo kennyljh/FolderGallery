@@ -1,6 +1,8 @@
 #ifndef RENDERMANAGER_H
 #define RENDERMANAGER_H
 
+#include "renderworker.h"
+
 #include <QListView>
 #include <QSet>
 #include <QPersistentModelIndex>
@@ -50,6 +52,8 @@ class RenderManager : public QObject {
          */
         QSet<QPersistentModelIndex> getVisibleIndexSet(QListView *view);
 
+        RenderWorker *worker;
+
     public slots:
         /**
          * @brief startRenderTimer - start the timer used for deciding
@@ -58,13 +62,20 @@ class RenderManager : public QObject {
          */
         void startRenderTimer();
 
+        /**
+         * @brief confirmIndecesToRender - start a worker to render item
+         * indeces confirmed by the delegate
+         * @param indeces
+         */
+        void confirmIndecesToRender(QSet<QPersistentModelIndex> indeces);
+
     signals:
         /**
-         * @brief indecesToRender - emitted when the manager decides that
-         * certain item indeces require pixmap rendering
-         * @param indeces - item indeces to render
+         * @brief verifyIndecesToRender - emitted to ask the delegate
+         * on which indeces require rendering (missing or stale cache)
+         * @param indeces
          */
-        void indecesToRender(QSet<QPersistentModelIndex> indeces);
+        void verifyIndecesToRender(QSet<QPersistentModelIndex> indeces);
 
 };
 

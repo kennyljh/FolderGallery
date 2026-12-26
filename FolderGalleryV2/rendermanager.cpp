@@ -6,6 +6,7 @@
 #include <QTimer>
 #include <QModelIndex>
 #include <QPersistentModelIndex>
+#include <QThreadPool>
 
 RenderManager::RenderManager(QWidget *parent) : QObject(parent) {
 
@@ -15,7 +16,7 @@ RenderManager::RenderManager(QWidget *parent) : QObject(parent) {
     connect(renderTimer, &QTimer::timeout, this, [this](){
 
         QSet<QPersistentModelIndex> freshIndeces = getVisibleIndexSet(view);
-        emit indecesToRender(freshIndeces.intersect(indexStore));
+        emit verifyIndecesToRender(freshIndeces.intersect(indexStore));
     });
 }
 
@@ -67,6 +68,11 @@ void RenderManager::startRenderTimer() {
     renderTimer->start(VISIBILITYTHRESHOLD);
 }
 
+void RenderManager::confirmIndecesToRender(QSet<QPersistentModelIndex> indeces){
+
+    worker = new RenderWorker(indeces);
+    QThreadPool::globalInstance()->start(worker);
+}
 
 
 

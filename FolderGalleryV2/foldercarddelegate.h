@@ -53,6 +53,21 @@ class FolderCardDelegate : public QStyledItemDelegate {
          * changes and emits sizeHintChanged
          */
         void readSettings();
+
+        /**
+         * @brief indecesToVerify - verifies which indeces need rendering
+         * if missing from cache or is stale
+         * @param indeces
+         */
+        void indecesToVerify(QSet<QPersistentModelIndex> indeces);
+
+    signals:
+        /**
+         * @brief indecesToRender - emitted to confirm indeces requiring
+         * rendering
+         * @param indeces
+         */
+        void indecesToRender(QSet<QPersistentModelIndex> indeces);
 };
 
 #endif // FOLDERCARDDELEGATE_H
