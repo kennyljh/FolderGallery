@@ -114,6 +114,8 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
             foldersLstView->setUniformItemSizes(true);
             foldersLstView->setResizeMode(QListView::Adjust);
             foldersLstView->setDragEnabled(false);
+            foldersLstView->setEditTriggers(QAbstractItemView::NoEditTriggers);
+            foldersLstView->setSelectionMode(QAbstractItemView::NoSelection);
 
             manager->initView(foldersLstView);
             connect(foldersLstView->verticalScrollBar(), &QScrollBar::valueChanged,
@@ -123,7 +125,8 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
                     if (index.isValid()) {
                         foldersLstView->update(QModelIndex(index));
                     }
-                });
+                }
+            );
 
         galleryLayout->addWidget(foldersLstView, 1);
 
