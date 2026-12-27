@@ -31,7 +31,7 @@ class FolderCardDelegate : public QStyledItemDelegate {
                     const QModelIndex &index) const override;
 
     private:
-        int imageWidth;
+        int cardWidth;
 
         float cardRatio;
 
@@ -72,6 +72,17 @@ class FolderCardDelegate : public QStyledItemDelegate {
          * @param pixmap
          */
         void cacheRenderedItem(QPersistentModelIndex index, QPixmap pixmap);
+
+        /**
+         * @brief cardEntered - called when mouse enters a card
+         * @param index
+         */
+        void cardEntered(QPersistentModelIndex index);
+
+        /**
+         * @brief cardLeft - called when mouse leaves any card
+         */
+        void cardLeft();
 
     signals:
         /**

@@ -20,6 +20,8 @@ class GalleryWindow : public QMainWindow {
     public:
         explicit GalleryWindow(QWidget *parent = 0);
 
+        bool eventFilter(QObject *watched, QEvent *event) override;
+
     private:
         QPushButton *browseFolderBtn;
         QLineEdit *currentDirLnEdt;
@@ -40,6 +42,11 @@ class GalleryWindow : public QMainWindow {
          * @brief modelDataModified - emitted when model data is changed
          */
         void modelDataModified();
+
+        /**
+         * @brief leftCard - emitted when mouse leaves a card
+         */
+        void leftCard();
 
     private slots:
         /**

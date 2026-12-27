@@ -12,11 +12,11 @@ void AdaptiveScrollbar::readSettings() {
 
     QSettings settings;
     settings.beginGroup("settings");
-    int imageWidth = settings.value("selectedSizeVal").toInt();
+    int cardWidth = settings.value("selectedSizeVal").toInt();
     float cardRatio = std::round(settings.value("cardRatio").toFloat() * 1000.0) / 1000.0;
     settings.endGroup();
 
-    smallStep = (imageWidth * cardRatio) / 5;
+    smallStep = (cardWidth * cardRatio) / 5;
     bigStep = smallStep * 6;
 
     setSingleStep(smallStep);

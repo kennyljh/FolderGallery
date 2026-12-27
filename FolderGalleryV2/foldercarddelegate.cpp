@@ -22,12 +22,12 @@ QSize FolderCardDelegate::sizeHint(const QStyleOptionViewItem &option,
 
     int totalHeight =
         PADDING +
-        imageWidth * cardRatio +
+        cardWidth * cardRatio +
         PIXMAPNAMEPADDING +
         metrics.height() +
         PADDING;
 
-    return QSize(imageWidth + PADDING * 2, totalHeight);
+    return QSize(cardWidth + PADDING * 2, totalHeight);
 }
 
 void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option,
@@ -43,10 +43,10 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
 
     // calculating image rectangle
     QRect imageRect(
-        itemRect.left() + (itemRect.width() - imageWidth) / 2,
+        itemRect.left() + (itemRect.width() - cardWidth) / 2,
         itemRect.top() + PADDING,
-        imageWidth,
-        imageWidth * cardRatio
+        cardWidth,
+        cardWidth * cardRatio
     );
 
     QFileInfo folderMetadata = index.data(Qt::UserRole).value<QFileInfo>();
@@ -59,7 +59,7 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
     // add placeholder pixmap and image if not in cache
     else {
 
-        QPixmap pixmap(imageWidth, imageWidth * cardRatio);
+        QPixmap pixmap(cardWidth, cardWidth * cardRatio);
         pixmap.fill(QColor(74, 74, 74, 50));
 
         painter->drawPixmap(imageRect, pixmap);
@@ -98,7 +98,7 @@ void FolderCardDelegate::readSettings() {
 
     QSettings settings;
     settings.beginGroup("settings");
-    imageWidth = settings.value("selectedSizeVal").toInt();
+    cardWidth = settings.value("selectedSizeVal").toInt();
     cardRatio = std::round(settings.value("cardRatio").toFloat() * 1000.0) / 1000.0;
     settings.endGroup();
 
@@ -114,7 +114,7 @@ void FolderCardDelegate::indecesToVerify(QSet<QPersistentModelIndex> indeces) {
         QFileInfo folderMetadata = pIndex.data(Qt::UserRole).value<QFileInfo>();
 
         if (folderNameToPixmapCache.contains(folderMetadata.fileName()) &&
-            folderNameToPixmapCache.value(folderMetadata.fileName()).width() == imageWidth) {
+            folderNameToPixmapCache.value(folderMetadata.fileName()).width() == cardWidth) {
 
             continue;
         }
@@ -137,8 +137,15 @@ void FolderCardDelegate::cacheRenderedItem(QPersistentModelIndex index, QPixmap 
 }
 
 
+void FolderCardDelegate::cardEntered(QPersistentModelIndex index) {
 
+    qDebug() << "Entered card" << index.row();
+}
 
+void FolderCardDelegate::cardLeft() {
+
+    qDebug() << "Left card";
+}
 
 
 

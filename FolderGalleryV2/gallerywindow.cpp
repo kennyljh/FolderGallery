@@ -18,7 +18,6 @@
 #include <QListView>
 #include <QStandardItemModel>
 #include <QStandardItem>
-#include <QStandardItemModel>
 #include <QVariant>
 #include <QThreadPool>
 #include <QMetaObject>
@@ -29,6 +28,7 @@
 #include <QScrollBar>
 #include <QPersistentModelIndex>
 #include <QTimer>
+#include <QModelIndex>
 
 GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
@@ -125,20 +125,30 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
             foldersLstView->setResizeMode(QListView::Adjust);
             foldersLstView->setDragEnabled(false);
             foldersLstView->setEditTriggers(QAbstractItemView::NoEditTriggers);
+            foldersLstView->setMouseTracking(true);
 
             scrollbar = new AdaptiveScrollbar(this);
             foldersLstView->setVerticalScrollBar(scrollbar);
             scrollbar->readSettings();
 
+            foldersLstView->installEventFilter(this);
+            connect(foldersLstView, &QAbstractItemView::entered,
+                        delegate, [this](QModelIndex index){
+                            delegate->cardEntered(QPersistentModelIndex(index));
+                        }
+            );
+            connect(this, &GalleryWindow::leftCard,
+                        delegate, &FolderCardDelegate::cardLeft);
+
             manager->initView(foldersLstView);
             connect(foldersLstView->verticalScrollBar(), &QScrollBar::valueChanged,
                         manager, &RenderManager::startRenderTimer);
             connect(delegate, &FolderCardDelegate::indexUpdated,
-                foldersLstView, [this](QPersistentModelIndex index){
-                    if (index.isValid()) {
-                        foldersLstView->update(QModelIndex(index));
-                    }
-                }
+                        foldersLstView, [this](QPersistentModelIndex index){
+                            if (index.isValid()) {
+                                foldersLstView->update(QModelIndex(index));
+                            }
+                        }
             );
 
         galleryLayout->addWidget(foldersLstView, 1);
@@ -151,6 +161,19 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
     if (settings.value("maximize").toBool()) showMaximized();
     settings.endGroup();
+}
+
+bool GalleryWindow::eventFilter(QObject *watched, QEvent *event) {
+
+    if (watched == foldersLstView) {
+
+        if (event->type() == QEvent::Leave) {
+            QMetaObject::invokeMethod(this, [this](){
+                emit leftCard();
+            }, Qt::QueuedConnection);
+        }
+    }
+    return QMainWindow::eventFilter(watched, event);
 }
 
 void GalleryWindow::searchDir() {
