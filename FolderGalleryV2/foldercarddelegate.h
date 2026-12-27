@@ -45,6 +45,10 @@ class FolderCardDelegate : public QStyledItemDelegate {
         QPixmap placeholder = QPixmap(":/icons/logo.png").scaled(
                                 QSize(64, 64), Qt::KeepAspectRatio);
 
+        /**
+         * @brief folderNameToPixmapCache - caches pixmaps associated
+         * with its folder name
+         */
         QHash<QString, QPixmap> folderNameToPixmapCache;
 
     public slots:
@@ -61,6 +65,14 @@ class FolderCardDelegate : public QStyledItemDelegate {
          */
         void indecesToVerify(QSet<QPersistentModelIndex> indeces);
 
+        /**
+         * @brief cacheRenderedItem - save rendered pixmap for item index
+         * in cache
+         * @param index
+         * @param pixmap
+         */
+        void cacheRenderedItem(QPersistentModelIndex index, QPixmap pixmap);
+
     signals:
         /**
          * @brief indecesToRender - emitted to confirm indeces requiring
@@ -68,6 +80,13 @@ class FolderCardDelegate : public QStyledItemDelegate {
          * @param indeces
          */
         void indecesToRender(QSet<QPersistentModelIndex> indeces);
+
+        /**
+         * @brief indexUpdated - emitted to inform the view that an
+         * item requires updating
+         * @param index
+         */
+        void indexUpdated(QPersistentModelIndex index);
 };
 
 #endif // FOLDERCARDDELEGATE_H

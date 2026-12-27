@@ -8,30 +8,34 @@
 #include <QImageReader>
 #include <QImage>
 #include <QSettings>
+#include <QWidget>
+#include <QRect>
+#include <QSize>
 
-RenderWorker::RenderWorker(QSet<QPersistentModelIndex> indeces) {
+RenderWorker::RenderWorker(QSet<QPersistentModelIndex> indeces, QWidget *parent) : QObject(parent) {
 
-    for (QPersistentModelIndex pIndex : indeces) renderQueue.enqueue(pIndex);
+    renderSet = indeces;
     readSettings();
-    setAutoDelete(true);
 }
 
 void RenderWorker::run() {
 
-    while (!renderQueue.isEmpty()) {
+    for (QPersistentModelIndex index : renderSet) {
 
-        QPersistentModelIndex index = renderQueue.dequeue();
         QFileInfoList list = index.data(Qt::UserRole + 1).value<QFileInfoList>();
 
-        QImageReader reader(list[0].filePath());
+        if (list.isEmpty()) return;
 
-        reader.setScaledSize(QSize(imageWidth, imageWidth * cardRatio));
+        // scale down image with QImageReader to prevent exceeding buffer
+        // when scaling with QImage
+        QImageReader reader(list.first().absoluteFilePath());
 
         int imageWidth = reader.size().width();
         int imageHeight = reader.size().height();
 
         int cropWidth, cropHeight;
 
+        // ensures that images which are too small are not stretched
         if (imageWidth > imageHeight) {
 
             cropHeight = imageHeight;
@@ -43,17 +47,37 @@ void RenderWorker::run() {
             cropHeight = imageWidth * cardRatio;
         }
 
+        // defines the area of interest as starting from the top left
         reader.setClipRect(QRect(0, 0, cropWidth, cropHeight));
 
-        emit renderItemReady(index, QPixmap::fromImage(reader.read()));
+        // scale the image to the size defined by preferences
+        reader.setScaledSize(QSize(cardWidth, cardWidth * cardRatio));
+
+        QImage image = reader.read();
+
+        if (image.isNull()) continue;
+
+        image = image.scaled(
+            cropWidth,
+            cropHeight,
+            Qt::KeepAspectRatioByExpanding,
+            Qt::SmoothTransformation
+        );
+
+        QMetaObject::invokeMethod(this, [this, index, image](){
+            emit submitRenderedItem(index, QPixmap::fromImage(image));
+        }, Qt::QueuedConnection);
     }
+    QMetaObject::invokeMethod(this, [this](){
+        emit canDelete();
+    }, Qt::QueuedConnection);
 }
 
 void RenderWorker::readSettings() {
 
     QSettings settings;
     settings.beginGroup("settings");
-    imageWidth = settings.value("selectedSizeVal").toInt();
+    cardWidth = settings.value("selectedSizeVal").toInt();
     cardRatio = std::round(settings.value("cardRatio").toFloat() * 1000.0) / 1000.0;
     settings.endGroup();
 }

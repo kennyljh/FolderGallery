@@ -2,35 +2,47 @@
 #define RENDERWORKER_H
 
 #include <QRunnable>
-#include <QQueue>
 #include <QPersistentModelIndex>
 #include <QPixmap>
 #include <QSet>
+#include <QWidget>
 
-class RenderWorker : public QRunnable{
+/**
+ * @brief The RenderWorker class - responsible for rendering requested item
+ * indices and informing item caching on completion
+ */
+class RenderWorker : public QObject, public QRunnable {
+    Q_OBJECT
     public:
-        explicit RenderWorker(QSet<QPersistentModelIndex> indeces);
+        explicit RenderWorker(QSet<QPersistentModelIndex> indeces, QWidget *parent = nullptr);
 
         /**
          * @brief run - renders the pixmap and signals when ready
          */
         void run() override;
 
-        int imageWidth;
+        int cardWidth;
 
-        int cardRatio;
+        float cardRatio;
 
     private:
-        QQueue<QPersistentModelIndex> renderQueue;
+        /**
+         * @brief renderSet - store items requiring render
+         */
+        QSet<QPersistentModelIndex> renderSet;
 
     signals:
         /**
-         * @brief renderItemReady - emitted when an item is rendered and
-         * can be stored in the delegate's cache
-         * @param index
-         * @param pixmap
+         * @brief submitRenderedItem - emitted when an item is rendered
+         * @param index - model index if the item
+         * @param pixmap - rendered pixmap
          */
-        void renderItemReady(QPersistentModelIndex index, QPixmap pixmap);
+        void submitRenderedItem(QPersistentModelIndex index, QPixmap pixmap);
+
+        /**
+         * @brief canDelete - emitted when the worker is safe to delete
+         */
+        void canDelete();
 
     public slots:
         /**
@@ -38,8 +50,6 @@ class RenderWorker : public QRunnable{
          * changes
          */
         void readSettings();
-
-
 };
 
 #endif // RENDERWORKER_H

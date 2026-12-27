@@ -27,6 +27,7 @@
 #include <QPixmap>
 #include <QIcon>
 #include <QScrollBar>
+#include <QPersistentModelIndex>
 
 GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
@@ -47,6 +48,8 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
                 delegate, &FolderCardDelegate::indecesToVerify);
     connect(delegate, &FolderCardDelegate::indecesToRender,
                 manager, &RenderManager::confirmIndecesToRender);
+    connect(manager, &RenderManager::renderedItemReady,
+                delegate, &FolderCardDelegate::cacheRenderedItem);
 
     QFrame *mainFrame = new QFrame(this);
     QVBoxLayout *mainLayout = new QVBoxLayout(mainFrame);
@@ -115,6 +118,12 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
             manager->initView(foldersLstView);
             connect(foldersLstView->verticalScrollBar(), &QScrollBar::valueChanged,
                         manager, &RenderManager::startRenderTimer);
+            connect(delegate, &FolderCardDelegate::indexUpdated,
+                foldersLstView, [this](QPersistentModelIndex index){
+                    if (index.isValid()) {
+                        foldersLstView->update(QModelIndex(index));
+                    }
+                });
 
         galleryLayout->addWidget(foldersLstView, 1);
 

@@ -37,6 +37,8 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
 
     painter->save();
 
+    painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
+
     QRect itemRect = option.rect;
 
     // calculating image rectangle
@@ -120,9 +122,18 @@ void FolderCardDelegate::indecesToVerify(QSet<QPersistentModelIndex> indeces) {
     }
 
     QMetaObject::invokeMethod(this, [this, verifiedIndices](){
-
         emit indecesToRender(verifiedIndices);
     });
+}
+
+void FolderCardDelegate::cacheRenderedItem(QPersistentModelIndex index, QPixmap pixmap){
+
+    QFileInfo folderMetadata = index.data(Qt::UserRole).value<QFileInfo>();
+    folderNameToPixmapCache.insert(folderMetadata.fileName(), pixmap);
+
+    QMetaObject::invokeMethod(this, [this, index](){
+        emit indexUpdated(index);
+    }, Qt::QueuedConnection);
 }
 
 

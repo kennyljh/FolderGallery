@@ -1,4 +1,5 @@
 #include "rendermanager.h"
+#include "renderworker.h"
 
 #include <QWidget>
 #include <QListView>
@@ -16,7 +17,11 @@ RenderManager::RenderManager(QWidget *parent) : QObject(parent) {
     connect(renderTimer, &QTimer::timeout, this, [this](){
 
         QSet<QPersistentModelIndex> freshIndeces = getVisibleIndexSet(view);
-        emit verifyIndecesToRender(freshIndeces.intersect(indexStore));
+        QSet<QPersistentModelIndex> renderIndeces = freshIndeces.intersect(indexStore);
+
+        if (!renderIndeces.isEmpty()) {
+            emit verifyIndecesToRender(renderIndeces);
+        }
     });
 }
 
@@ -70,10 +75,18 @@ void RenderManager::startRenderTimer() {
 
 void RenderManager::confirmIndecesToRender(QSet<QPersistentModelIndex> indeces){
 
-    worker = new RenderWorker(indeces);
+    RenderWorker *worker = new RenderWorker(indeces);
+    connect(worker, &RenderWorker::submitRenderedItem,
+                this, &RenderManager::itemRendered);
+    connect(worker, &RenderWorker::canDelete,
+                worker, &RenderWorker::deleteLater);
+
     QThreadPool::globalInstance()->start(worker);
 }
 
+void RenderManager::itemRendered(QPersistentModelIndex index, QPixmap pixmap) {
 
+    emit renderedItemReady(index, pixmap);
+}
 
 

@@ -1,8 +1,6 @@
 #ifndef RENDERMANAGER_H
 #define RENDERMANAGER_H
 
-#include "renderworker.h"
-
 #include <QListView>
 #include <QSet>
 #include <QPersistentModelIndex>
@@ -52,8 +50,6 @@ class RenderManager : public QObject {
          */
         QSet<QPersistentModelIndex> getVisibleIndexSet(QListView *view);
 
-        RenderWorker *worker;
-
     public slots:
         /**
          * @brief startRenderTimer - start the timer used for deciding
@@ -69,6 +65,14 @@ class RenderManager : public QObject {
          */
         void confirmIndecesToRender(QSet<QPersistentModelIndex> indeces);
 
+        /**
+         * @brief itemRendered - receives item rendered by worker and
+         * informs the delegate for caching
+         * @param index - model index of item
+         * @param pixmap - rendered pixmap
+         */
+        void itemRendered(QPersistentModelIndex index, QPixmap pixmap);
+
     signals:
         /**
          * @brief verifyIndecesToRender - emitted to ask the delegate
@@ -77,6 +81,13 @@ class RenderManager : public QObject {
          */
         void verifyIndecesToRender(QSet<QPersistentModelIndex> indeces);
 
+        /**
+         * @brief renderedItemReady - emitted to ask the delegate to
+         * cache rendered item
+         * @param index - model index of item
+         * @param pixmap - rendered pixmap
+         */
+        void renderedItemReady(QPersistentModelIndex index, QPixmap pixmap);
 };
 
 #endif // RENDERMANAGER_H
