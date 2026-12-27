@@ -15,19 +15,21 @@
 RenderWorker::RenderWorker(QSet<QPersistentModelIndex> indeces, QWidget *parent) : QObject(parent) {
 
     renderSet = indeces;
+    setAutoDelete(false);
     readSettings();
 }
 
 void RenderWorker::run() {
 
+    qDebug() << "Rendering item count:" << renderSet.size();
+
     for (QPersistentModelIndex index : renderSet) {
 
         QFileInfoList list = index.data(Qt::UserRole + 1).value<QFileInfoList>();
 
-        if (list.isEmpty()) return;
+        if (list.isEmpty()) continue;
 
         // scale down image with QImageReader to prevent exceeding buffer
-        // when scaling with QImage
         QImageReader reader(list.first().absoluteFilePath());
 
         int imageWidth = reader.size().width();
@@ -57,19 +59,14 @@ void RenderWorker::run() {
 
         if (image.isNull()) continue;
 
-        image = image.scaled(
-            cropWidth,
-            cropHeight,
-            Qt::KeepAspectRatioByExpanding,
-            Qt::SmoothTransformation
-        );
-
         QMetaObject::invokeMethod(this, [this, index, image](){
             emit submitRenderedItem(index, QPixmap::fromImage(image));
+            qDebug() << "Render complete for item (row):" << index.row();
         }, Qt::QueuedConnection);
     }
     QMetaObject::invokeMethod(this, [this](){
         emit canDelete();
+        qDebug() << "Deleting worker";
     }, Qt::QueuedConnection);
 }
 
