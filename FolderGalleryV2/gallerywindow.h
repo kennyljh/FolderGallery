@@ -33,6 +33,19 @@ class GalleryWindow : public QMainWindow {
 
         RenderManager *manager;
 
+        /**
+         * @brief eventFilter - increase scrollbar step size if
+         * mouse is hovered over it
+         * @param object - given QObject
+         * @param event - given QEvent
+         * @return
+         */
+        bool eventFilter(QObject *object, QEvent *event) override;
+
+        int SMALLSCROLLSTEP = 25;
+
+        int BIGSCROLLSTEP = 110;
+
     signals:
         /**
          * @brief modelDataModified - emitted when model data is changed

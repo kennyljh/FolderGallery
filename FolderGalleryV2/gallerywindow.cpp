@@ -125,7 +125,10 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
             foldersLstView->setResizeMode(QListView::Adjust);
             foldersLstView->setDragEnabled(false);
             foldersLstView->setEditTriggers(QAbstractItemView::NoEditTriggers);
-            foldersLstView->setSelectionMode(QAbstractItemView::NoSelection);
+            foldersLstView->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+            foldersLstView->verticalScrollBar()->setSingleStep(SMALLSCROLLSTEP);
+            foldersLstView->verticalScrollBar()->installEventFilter(this);
+            foldersLstView->setMouseTracking(true);
 
             manager->initView(foldersLstView);
             connect(foldersLstView->verticalScrollBar(), &QScrollBar::valueChanged,
@@ -148,6 +151,20 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
     if (settings.value("maximize").toBool()) showMaximized();
     settings.endGroup();
+}
+
+bool GalleryWindow::eventFilter(QObject *object, QEvent *event) {
+
+    if (object == foldersLstView->verticalScrollBar()) {
+
+        if (event->type() == QEvent::Enter) {
+            foldersLstView->verticalScrollBar()->setSingleStep(BIGSCROLLSTEP);
+        }
+        else if (event->type() == QEvent::Leave) {
+            foldersLstView->verticalScrollBar()->setSingleStep(SMALLSCROLLSTEP);
+        }
+    }
+    return QMainWindow::eventFilter(object, event);
 }
 
 void GalleryWindow::searchDir() {
