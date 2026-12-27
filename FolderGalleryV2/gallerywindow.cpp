@@ -194,6 +194,8 @@ void GalleryWindow::openSettings() {
                 this, &GalleryWindow::showMessage);
     connect(dialog, &SettingsDialog::settingsChanged,
                 delegate, &FolderCardDelegate::readSettings);
+    connect(dialog, &SettingsDialog::settingsChanged,
+                scrollbar, &AdaptiveScrollbar::readSettings);
 
     dialog->exec();
 }
