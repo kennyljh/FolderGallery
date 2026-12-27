@@ -28,6 +28,7 @@
 #include <QIcon>
 #include <QScrollBar>
 #include <QPersistentModelIndex>
+#include <QTimer>
 
 GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
@@ -50,6 +51,15 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
                 manager, &RenderManager::confirmIndecesToRender);
     connect(manager, &RenderManager::renderedItemReady,
                 delegate, &FolderCardDelegate::cacheRenderedItem);
+    connect(this, &GalleryWindow::modelDataModified,
+                manager, &RenderManager::startRenderTimer);
+    connect(delegate, &FolderCardDelegate::sizeHintChanged,
+                manager, [this](){
+                    QTimer::singleShot(500, [this](){
+                        manager->startRenderTimer();
+                    });
+                }
+    );
 
     QFrame *mainFrame = new QFrame(this);
     QVBoxLayout *mainLayout = new QVBoxLayout(mainFrame);
@@ -209,11 +219,8 @@ void GalleryWindow::initModelDataAsync(
 
             model->appendRow(item);
         }
-
-        // QMetaObject::invokeMethod(this, [this](){
-        //     emit modelDataInitialized();
-        // });
-    });
+        emit modelDataModified();
+    }, Qt::QueuedConnection);
 }
 
 void GalleryWindow::openViewChange() {
@@ -238,6 +245,8 @@ void GalleryWindow::resizeEvent(QResizeEvent *event) {
     settings.setValue("width", event->size().width());
     settings.setValue("height", event->size().height());
     settings.endGroup();
+
+    manager->startRenderTimer();
 }
 
 void GalleryWindow::closeEvent(QCloseEvent *event) {
@@ -251,6 +260,8 @@ void GalleryWindow::closeEvent(QCloseEvent *event) {
     else {
         settings.remove("galleryWindow/lastDir");
     }
+
+    manager->startRenderTimer();
 }
 
 void GalleryWindow::changeEvent(QEvent *event) {

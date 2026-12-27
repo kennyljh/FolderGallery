@@ -25,6 +25,8 @@ void RenderWorker::run() {
 
     for (QPersistentModelIndex index : renderSet) {
 
+        if (!index.isValid()) continue;
+
         QFileInfoList list = index.data(Qt::UserRole + 1).value<QFileInfoList>();
 
         if (list.isEmpty()) continue;

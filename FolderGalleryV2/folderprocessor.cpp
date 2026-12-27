@@ -37,7 +37,7 @@ void FolderProcessor::processDirAsync(const QString dir){
 
         for (QFileInfo folder : folders){
 
-            qDebug() << "Found folder" << folder.fileName() << "in" << folder.absoluteFilePath();
+            //qDebug() << "Found folder" << folder.fileName() << "in" << folder.absoluteFilePath();
 
             QDir fdir(folder.absoluteFilePath());
             QFileInfoList files = fdir.entryInfoList(formats, QDir::Files, QDir::Name);
@@ -48,7 +48,7 @@ void FolderProcessor::processDirAsync(const QString dir){
 
             for (QFileInfo file : files) {
 
-                qDebug() << "Found file" << file.fileName();
+                //qDebug() << "Found file" << file.fileName();
             }
 
             folderMetadata metadata;

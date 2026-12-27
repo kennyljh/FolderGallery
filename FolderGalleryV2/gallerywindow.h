@@ -15,6 +15,7 @@
 #include <QStandardItemModel>
 
 class GalleryWindow : public QMainWindow {
+    Q_OBJECT
     public:
         explicit GalleryWindow(QWidget *parent = 0);
 
@@ -34,10 +35,9 @@ class GalleryWindow : public QMainWindow {
 
     signals:
         /**
-         * @brief modelDataInitialized - emitted by initModelDataAsync when model
-         * is populated with metadata
+         * @brief modelDataModified - emitted when model data is changed
          */
-        void modelDataInitialized();
+        void modelDataModified();
 
     private slots:
         /**
