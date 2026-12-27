@@ -135,6 +135,12 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
             connect(foldersLstView, &QAbstractItemView::entered,
                         delegate, [this](QModelIndex index){
                             delegate->cardEntered(QPersistentModelIndex(index));
+                            this->showMessage(
+                                index.data(Qt::UserRole).value<QFileInfo>().fileName() +
+                                " - " +
+                                QString::number(index.data(Qt::UserRole + 1).value<QFileInfoList>().size()) +
+                                " items."
+                            );
                         }
             );
             connect(this, &GalleryWindow::leftCard,

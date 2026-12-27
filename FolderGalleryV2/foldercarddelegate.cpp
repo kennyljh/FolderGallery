@@ -9,8 +9,18 @@
 #include <QRect>
 #include <QFontMetrics>
 #include <QMetaObject>
+#include <QTimer>
 
 FolderCardDelegate::FolderCardDelegate(QWidget *parent) : QStyledItemDelegate(parent) {
+
+    previewTimer = new QTimer(this);
+    previewTimer->setSingleShot(true);
+
+    connect(previewTimer, &QTimer::timeout,
+                this, [this](){
+                    qDebug() << "Preview threshold reached for" << previewCache.index.row();
+                }
+    );
 
     readSettings();
 }
@@ -140,6 +150,8 @@ void FolderCardDelegate::cacheRenderedItem(QPersistentModelIndex index, QPixmap 
 void FolderCardDelegate::cardEntered(QPersistentModelIndex index) {
 
     qDebug() << "Entered card" << index.row();
+    previewCache.index = index;
+    previewTimer->start(PREVIEWTHRESHOLD);
 }
 
 void FolderCardDelegate::cardLeft() {

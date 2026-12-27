@@ -6,6 +6,7 @@
 #include <QPixmap>
 #include <QHash>
 #include <QPersistentModelIndex>
+#include <QTimer>
 
 class FolderCardDelegate : public QStyledItemDelegate {
     Q_OBJECT
@@ -50,6 +51,25 @@ class FolderCardDelegate : public QStyledItemDelegate {
          * with its folder name
          */
         QHash<QString, QPixmap> folderNameToPixmapCache;
+
+        /**
+         * @brief The previewCache class - stores preview pixmaps associated
+         * with the model index
+         */
+        struct previewCache {
+            QPersistentModelIndex index;
+            QSet<QPixmap> pixmaps;
+        };
+
+        previewCache previewCache;
+
+        QTimer *previewTimer;
+
+        /**
+         * @brief PREVIEWTHRESHOLD - hover threshold over card before deciding
+         * preview render
+         */
+        int PREVIEWTHRESHOLD = 500;
 
     public slots:
         /**
