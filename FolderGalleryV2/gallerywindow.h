@@ -4,6 +4,7 @@
 #include "folderprocessor.h"
 #include "foldercarddelegate.h"
 #include "rendermanager.h"
+#include "adaptivescrollbar.h"
 
 #include <QMainWindow>
 #include <QPushButton>
@@ -28,23 +29,11 @@ class GalleryWindow : public QMainWindow {
         QPushButton *settingsBtn;
 
         QListView *foldersLstView;
+        AdaptiveScrollbar *scrollbar;
         QStandardItemModel *model;
         FolderCardDelegate *delegate;
 
         RenderManager *manager;
-
-        /**
-         * @brief eventFilter - increase scrollbar step size if
-         * mouse is hovered over it
-         * @param object - given QObject
-         * @param event - given QEvent
-         * @return
-         */
-        bool eventFilter(QObject *object, QEvent *event) override;
-
-        int SMALLSCROLLSTEP = 25;
-
-        int BIGSCROLLSTEP = 110;
 
     signals:
         /**

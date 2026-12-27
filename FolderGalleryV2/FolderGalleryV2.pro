@@ -6,6 +6,7 @@ QT = core gui
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 HEADERS += \
+    adaptivescrollbar.h \
     filecarddelegate.h \
     filterdialog.h \
     foldercarddelegate.h \
@@ -18,6 +19,7 @@ HEADERS += \
     viewchangedialog.h
 
 SOURCES += \
+    adaptivescrollbar.cpp \
     filecarddelegate.cpp \
     filterdialog.cpp \
     foldercarddelegate.cpp \

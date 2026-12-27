@@ -125,10 +125,10 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
             foldersLstView->setResizeMode(QListView::Adjust);
             foldersLstView->setDragEnabled(false);
             foldersLstView->setEditTriggers(QAbstractItemView::NoEditTriggers);
-            foldersLstView->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
-            foldersLstView->verticalScrollBar()->setSingleStep(SMALLSCROLLSTEP);
-            foldersLstView->verticalScrollBar()->installEventFilter(this);
-            foldersLstView->setMouseTracking(true);
+
+            scrollbar = new AdaptiveScrollbar(this);
+            foldersLstView->setVerticalScrollBar(scrollbar);
+            scrollbar->readSettings();
 
             manager->initView(foldersLstView);
             connect(foldersLstView->verticalScrollBar(), &QScrollBar::valueChanged,
@@ -151,20 +151,6 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
     if (settings.value("maximize").toBool()) showMaximized();
     settings.endGroup();
-}
-
-bool GalleryWindow::eventFilter(QObject *object, QEvent *event) {
-
-    if (object == foldersLstView->verticalScrollBar()) {
-
-        if (event->type() == QEvent::Enter) {
-            foldersLstView->verticalScrollBar()->setSingleStep(BIGSCROLLSTEP);
-        }
-        else if (event->type() == QEvent::Leave) {
-            foldersLstView->verticalScrollBar()->setSingleStep(SMALLSCROLLSTEP);
-        }
-    }
-    return QMainWindow::eventFilter(object, event);
 }
 
 void GalleryWindow::searchDir() {
@@ -249,6 +235,8 @@ void GalleryWindow::openViewChange() {
                 this, &GalleryWindow::showMessage);
     connect(dialog, &ViewChangeDialog::settingsChanged,
                 delegate, &FolderCardDelegate::readSettings);
+    connect(dialog, &ViewChangeDialog::settingsChanged,
+                scrollbar, &AdaptiveScrollbar::readSettings);
 
     dialog->exec();
 }
