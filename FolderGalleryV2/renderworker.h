@@ -1,6 +1,7 @@
 #ifndef RENDERWORKER_H
 #define RENDERWORKER_H
 
+#include <QObject>
 #include <QRunnable>
 #include <QPersistentModelIndex>
 #include <QPixmap>

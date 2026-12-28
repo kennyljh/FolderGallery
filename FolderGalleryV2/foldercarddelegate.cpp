@@ -1,4 +1,5 @@
 #include "foldercarddelegate.h"
+#include "previewworker.h"
 
 #include <QStyledItemDelegate>
 #include <QWidget>
@@ -10,6 +11,7 @@
 #include <QFontMetrics>
 #include <QMetaObject>
 #include <QTimer>
+#include <QThreadPool>
 
 FolderCardDelegate::FolderCardDelegate(QWidget *parent) : QStyledItemDelegate(parent) {
 
@@ -19,6 +21,13 @@ FolderCardDelegate::FolderCardDelegate(QWidget *parent) : QStyledItemDelegate(pa
     connect(previewTimer, &QTimer::timeout,
                 this, [this](){
                     qDebug() << "Preview threshold reached for" << previewCache.index.row();
+                    PreviewWorker *worker = new PreviewWorker(previewCache.index);
+                    connect(worker, &PreviewWorker::previewRendered,
+                                this, &FolderCardDelegate::receiveRenderedPreviews);
+                    connect(worker, &PreviewWorker::canDelete,
+                                worker, &PreviewWorker::deleteLater);
+
+                    QThreadPool::globalInstance()->start(worker);
                 }
     );
 
@@ -159,7 +168,20 @@ void FolderCardDelegate::cardLeft() {
     qDebug() << "Left card";
 }
 
+void FolderCardDelegate::receiveRenderedPreviews(QPersistentModelIndex index, QList<QPixmap> pixmaps) {
 
+    // check for stale preview renders
+    if (previewCache.index == index) {
+
+        previewCache.pixmaps = pixmaps;
+
+        qDebug() << "Rendered pixmaps" << previewCache.pixmaps.size();
+
+        QMetaObject::invokeMethod(this, [this, index](){
+            emit indexUpdated(index);
+        });
+    }
+}
 
 
 

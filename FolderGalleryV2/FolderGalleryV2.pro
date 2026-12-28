@@ -13,6 +13,7 @@ HEADERS += \
     folderprocessor.h \
     folderwindow.h \
     gallerywindow.h \
+    previewworker.h \
     rendermanager.h \
     renderworker.h \
     settingsdialog.h \
@@ -27,6 +28,7 @@ SOURCES += \
     folderwindow.cpp \
     gallerywindow.cpp \
     main.cpp \
+    previewworker.cpp \
     rendermanager.cpp \
     renderworker.cpp \
     settingsdialog.cpp \

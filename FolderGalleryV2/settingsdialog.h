@@ -49,6 +49,8 @@ class SettingsDialog : public QDialog {
          */
         void softResetSettings();
 
+        int MINPREVIEWAMOUNT = 2;
+
     signals:
         /**
          * @brief success - emitted on settings write success

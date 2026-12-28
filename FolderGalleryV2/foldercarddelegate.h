@@ -58,11 +58,15 @@ class FolderCardDelegate : public QStyledItemDelegate {
          */
         struct previewCache {
             QPersistentModelIndex index;
-            QSet<QPixmap> pixmaps;
+            QList<QPixmap> pixmaps;
         };
 
         previewCache previewCache;
 
+        /**
+         * @brief previewTimer - determines if mouse has hovered over item
+         * for long enough to begin preview render
+         */
         QTimer *previewTimer;
 
         /**
@@ -103,6 +107,14 @@ class FolderCardDelegate : public QStyledItemDelegate {
          * @brief cardLeft - called when mouse leaves any card
          */
         void cardLeft();
+
+        /**
+         * @brief receiveRenderedPreviews - called when previews having finished
+         * rendering for model index
+         * @param index - given model index
+         * @param pixmaps - rendered previews
+         */
+        void receiveRenderedPreviews(QPersistentModelIndex index, QList<QPixmap> pixmaps);
 
     signals:
         /**
