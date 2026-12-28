@@ -16,6 +16,7 @@
 #include <QElapsedTimer>
 #include <QLinearGradient>
 #include <QRectF>
+#include <QVariantAnimation>
 
 FolderCardDelegate::FolderCardDelegate(QWidget *parent) : QStyledItemDelegate(parent) {
 
@@ -41,6 +42,9 @@ FolderCardDelegate::FolderCardDelegate(QWidget *parent) : QStyledItemDelegate(pa
                     prepareNextPreview();
                 }
     );
+
+    connect(this, &FolderCardDelegate::pixmapCached,
+                this, &FolderCardDelegate::applyOrSkipFade);
 
     readSettings();
 }
@@ -142,6 +146,8 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
             QRect shadowRect = imageRect;
             shadowRect.translate(PADDING / 2, PADDING / 2);
 
+            painter->setOpacity(opacityStore.value(QPersistentModelIndex(index), 1.0));
+
             painter->fillRect(shadowRect, gradient);
 
             painter->drawPixmap(imageRect, folderNameToPixmapCache.value(folderMetadata.fileName()));
@@ -228,6 +234,36 @@ void FolderCardDelegate::prepareNextPreview() {
     swapTimingTimer->start(swapTiming);
 }
 
+void FolderCardDelegate::createFadeAnimation(QPersistentModelIndex index, int duration) {
+
+    QVariantAnimation *fade = new QVariantAnimation(this);
+    fade->setDuration(duration);
+    fade->setStartValue(0.0);
+    fade->setEndValue(1.0);
+    fade->setEasingCurve(QEasingCurve::InOutQuad);
+
+    connect(fade, &QVariantAnimation::valueChanged,
+                this, [this, index](const QVariant &value){
+                    opacityStore[index] = value.toDouble();
+                    if (index.isValid()) emit indexUpdated(index);
+                }
+    );
+
+    fade->start(QAbstractAnimation::DeleteWhenStopped);
+}
+
+void FolderCardDelegate::applyOrSkipFade(QPersistentModelIndex index, bool previouslyEmpty) {
+
+    if (previouslyEmpty) {
+        createFadeAnimation(index, FADEDURATION);
+    }
+    else {
+        QMetaObject::invokeMethod(this, [this, index](){
+            emit indexUpdated(index);
+        }, Qt::QueuedConnection);
+    }
+}
+
 void FolderCardDelegate::readSettings() {
 
     QSettings settings;
@@ -265,13 +301,13 @@ void FolderCardDelegate::indecesToVerify(QSet<QPersistentModelIndex> indeces) {
 void FolderCardDelegate::cacheRenderedItem(QPersistentModelIndex index, QPixmap pixmap){
 
     QFileInfo folderMetadata = index.data(Qt::UserRole).value<QFileInfo>();
+    bool isEmpty = folderNameToPixmapCache.value(folderMetadata.fileName()).isNull() ? true : false;
     folderNameToPixmapCache.insert(folderMetadata.fileName(), pixmap);
 
-    QMetaObject::invokeMethod(this, [this, index](){
-        emit indexUpdated(index);
+    QMetaObject::invokeMethod(this, [this, index, isEmpty](){
+        emit pixmapCached(index, isEmpty);
     }, Qt::QueuedConnection);
 }
-
 
 void FolderCardDelegate::cardEntered(QPersistentModelIndex index) {
 

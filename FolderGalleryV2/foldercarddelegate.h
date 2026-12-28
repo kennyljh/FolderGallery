@@ -8,6 +8,7 @@
 #include <QPersistentModelIndex>
 #include <QTimer>
 #include <QElapsedTimer>
+#include <QVariantAnimation>
 
 class FolderCardDelegate : public QStyledItemDelegate {
     Q_OBJECT
@@ -105,6 +106,32 @@ class FolderCardDelegate : public QStyledItemDelegate {
          */
         void prepareNextPreview();
 
+        /**
+         * @brief opacityStore - stores the opacity values of items
+         */
+        QHash<QPersistentModelIndex, double> opacityStore;
+
+        /**
+         * @brief FADEDURATION - duration to item fade in
+         */
+        int FADEDURATION = 300;
+
+        /**
+         * @brief createFadeAnimation - create and starts fade in effect for
+         * item
+         * @param index - given model index
+         * @param duration - given fade in duration
+         */
+        void createFadeAnimation(QPersistentModelIndex index, int duration);
+
+        /**
+         * @brief applyOrSkipFade - called to decide and apply fade only
+         * if the cache was previously empty, otherwise do a normal
+         * view update
+         * @param index - given model index
+         */
+        void applyOrSkipFade(QPersistentModelIndex index, bool previouslyEmpty);
+
     public slots:
         /**
          * @brief readSettings - read settings for view or application
@@ -122,8 +149,8 @@ class FolderCardDelegate : public QStyledItemDelegate {
         /**
          * @brief cacheRenderedItem - save rendered pixmap for item index
          * in cache
-         * @param index
-         * @param pixmap
+         * @param index - given model index
+         * @param pixmap - given rendered pixmap
          */
         void cacheRenderedItem(QPersistentModelIndex index, QPixmap pixmap);
 
@@ -165,6 +192,13 @@ class FolderCardDelegate : public QStyledItemDelegate {
          * @brief setUpNextPreview - emitted to prepare next preview render
          */
         void setUpNextPreview() const;
+
+        /**
+         * @brief pixmapCached - emitted when an item has cached a pixmap
+         * @param index - given model index
+         * @param previouslyEmpty - if the cache was previously empty
+         */
+        void pixmapCached(QPersistentModelIndex index, bool previouslyEmpty);
 };
 
 #endif // FOLDERCARDDELEGATE_H
