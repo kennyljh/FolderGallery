@@ -37,12 +37,9 @@ FolderCardDelegate::FolderCardDelegate(QWidget *parent) : QStyledItemDelegate(pa
     swapTimingTimer->setSingleShot(true);
     connect(swapTimingTimer, &QTimer::timeout,
                 this, [this](){
-                    emit setUpNextPreview();
+                    prepareNextPreview();
                 }
     );
-
-    connect(this, &FolderCardDelegate::setUpNextPreview,
-                this, &FolderCardDelegate::prepareNextPreview);
 
     readSettings();
 }
@@ -107,7 +104,6 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
                 painter->drawRect(fillRect);
             }
         }
-        swapTimingTimer->start(swapTiming);
     }
     // normal folder image render
     else {
@@ -186,6 +182,20 @@ QList<QRect> FolderCardDelegate::getProgressRects(QRect itemRect, int height, in
     return rects;
 }
 
+void FolderCardDelegate::prepareNextPreview() {
+
+    if (previewCache.pixmaps.isEmpty()) return;
+
+    previewCache.previewIndex++;
+    if (previewCache.previewIndex > previewCache.pixmaps.size() - 1) previewCache.previewIndex = 0;
+
+    QMetaObject::invokeMethod(this, [this](){
+        emit indexUpdated(previewCache.index);
+    }, Qt::QueuedConnection);
+
+    swapTimingTimer->start(swapTiming);
+}
+
 void FolderCardDelegate::readSettings() {
 
     QSettings settings;
@@ -260,23 +270,10 @@ void FolderCardDelegate::receiveRenderedPreviews(QPersistentModelIndex index, QL
         QMetaObject::invokeMethod(this, [this, index](){
             emit indexUpdated(index);
         }, Qt::QueuedConnection);
+
+        swapTimingTimer->start(swapTiming);
     }
 }
-
-void FolderCardDelegate::prepareNextPreview() {
-
-    if (previewCache.pixmaps.isEmpty()) return;
-
-    previewCache.previewIndex++;
-    if (previewCache.previewIndex > previewCache.pixmaps.size() - 1) previewCache.previewIndex = 0;
-
-    QMetaObject::invokeMethod(this, [this](){
-        emit indexUpdated(previewCache.index);
-    }, Qt::QueuedConnection);
-}
-
-
-
 
 
 

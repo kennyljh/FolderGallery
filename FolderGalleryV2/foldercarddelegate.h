@@ -99,6 +99,12 @@ class FolderCardDelegate : public QStyledItemDelegate {
          */
         QList<QRect> getProgressRects(QRect itemRect, int height, int previewSize) const;
 
+        /**
+         * @brief prepareNextPreview - called to increment preview index and inform
+         * view to update
+         */
+        void prepareNextPreview();
+
     public slots:
         /**
          * @brief readSettings - read settings for view or application
@@ -139,13 +145,6 @@ class FolderCardDelegate : public QStyledItemDelegate {
          * @param pixmaps - rendered previews
          */
         void receiveRenderedPreviews(QPersistentModelIndex index, QList<QPixmap> pixmaps);
-
-    private slots:
-        /**
-         * @brief prepareNextPreview - called to increment preview index and inform
-         * view to update
-         */
-        void prepareNextPreview();
 
     signals:
         /**
