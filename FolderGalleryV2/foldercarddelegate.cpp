@@ -252,10 +252,10 @@ void FolderCardDelegate::cardEntered(QPersistentModelIndex index) {
 void FolderCardDelegate::cardLeft() {
 
     qDebug() << "Left card";
-    resetPreviewCache();
 
     QMetaObject::invokeMethod(this, [this](){
         emit indexUpdated(previewCache.index);
+        resetPreviewCache();
     }, Qt::QueuedConnection);
 }
 
@@ -269,9 +269,8 @@ void FolderCardDelegate::receiveRenderedPreviews(QPersistentModelIndex index, QL
 
         QMetaObject::invokeMethod(this, [this, index](){
             emit indexUpdated(index);
+            swapTimingTimer->start(swapTiming);
         }, Qt::QueuedConnection);
-
-        swapTimingTimer->start(swapTiming);
     }
 }
 
