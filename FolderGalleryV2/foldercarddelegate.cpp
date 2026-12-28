@@ -14,7 +14,7 @@
 #include <QThreadPool>
 #include <QPersistentModelIndex>
 #include <QElapsedTimer>
-#include <QApplication>
+#include <QLinearGradient>
 
 FolderCardDelegate::FolderCardDelegate(QWidget *parent) : QStyledItemDelegate(parent) {
 
@@ -81,6 +81,22 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
     // folder image preview confirmed
     if (index == QModelIndex(previewCache.index) && !previewCache.pixmaps.isEmpty()) {
 
+        QLinearGradient gradient(
+            imageRect.topLeft(),
+            QPoint(imageRect.x() + imageRect.width(), imageRect.y() + imageRect.height())
+        );
+
+        gradient.setColorAt(0.0, QColor(0, 0, 0, 150));
+        gradient.setColorAt(1.0, QColor(0, 0, 0, 60));
+
+        painter->setBrush(gradient);
+        painter->setPen(Qt::NoPen);
+
+        QRect shadowRect = imageRect;
+        shadowRect.translate(3, 3);
+
+        painter->fillRect(shadowRect, gradient);
+
         painter->drawPixmap(imageRect, previewCache.pixmaps[previewCache.previewIndex]);
         qDebug() << "Rendering preview (index, previewIndex):" << previewCache.index.row() << previewCache.previewIndex;
 
@@ -92,6 +108,7 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
 
             QRect rect = rects[i];
 
+            painter->setPen(Qt::SolidLine);
             painter->setBrush(QColor(0, 0, 0, 150));
             painter->drawRect(rect);
 
@@ -112,6 +129,22 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
 
         // add rendered image from cache
         if (folderNameToPixmapCache.contains(folderMetadata.fileName())) {
+
+            QLinearGradient gradient(
+                imageRect.topLeft(),
+                QPoint(imageRect.x() + imageRect.width(), imageRect.y() + imageRect.height())
+            );
+
+            gradient.setColorAt(0.0, QColor(0, 0, 0, 150));
+            gradient.setColorAt(1.0, QColor(0, 0, 0, 60));
+
+            painter->setBrush(gradient);
+            painter->setPen(Qt::NoPen);
+
+            QRect shadowRect = imageRect;
+            shadowRect.translate(3, 3);
+
+            painter->fillRect(shadowRect, gradient);
 
             painter->drawPixmap(imageRect, folderNameToPixmapCache.value(folderMetadata.fileName()));
         }
@@ -148,6 +181,7 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
             metrics.height()
         );
 
+        painter->setPen(option.palette.color(QPalette::Text));
         painter->drawText(nameRect, Qt::AlignCenter, elided);
     }
     painter->restore();
