@@ -78,25 +78,28 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
         cardWidth * cardRatio
     );
 
+    // shadow effect for images
+    QLinearGradient gradient(
+        imageRect.topLeft(),
+        QPoint(imageRect.x() + imageRect.width(), imageRect.y() + imageRect.height())
+    );
+
+    gradient.setColorAt(0.0, QColor(0, 0, 0, 150));
+    gradient.setColorAt(1.0, QColor(0, 0, 0, 40));
+
     // folder image preview confirmed
     if (index == QModelIndex(previewCache.index) && !previewCache.pixmaps.isEmpty()) {
-
-        QLinearGradient gradient(
-            imageRect.topLeft(),
-            QPoint(imageRect.x() + imageRect.width(), imageRect.y() + imageRect.height())
-        );
-
-        gradient.setColorAt(0.0, QColor(0, 0, 0, 150));
-        gradient.setColorAt(1.0, QColor(0, 0, 0, 60));
 
         painter->setBrush(gradient);
         painter->setPen(Qt::NoPen);
 
         QRect shadowRect = imageRect;
-        shadowRect.translate(3, 3);
+        shadowRect.translate(PADDING / 2, PADDING / 2);
 
+        // draw shadow
         painter->fillRect(shadowRect, gradient);
 
+        // draw image
         painter->drawPixmap(imageRect, previewCache.pixmaps[previewCache.previewIndex]);
         qDebug() << "Rendering preview (index, previewIndex):" << previewCache.index.row() << previewCache.previewIndex;
 
@@ -104,11 +107,13 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
             itemRect, QFontMetrics(option.font).height(), previewCache.pixmaps.size()
         );
 
+        // draw progress bars
         for (int i = 0; i < rects.size(); i++) {
 
             QRect rect = rects[i];
 
             painter->setPen(Qt::SolidLine);
+            painter->setPen(Qt::black);
             painter->setBrush(QColor(0, 0, 0, 150));
             painter->drawRect(rect);
 
@@ -130,19 +135,11 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
         // add rendered image from cache
         if (folderNameToPixmapCache.contains(folderMetadata.fileName())) {
 
-            QLinearGradient gradient(
-                imageRect.topLeft(),
-                QPoint(imageRect.x() + imageRect.width(), imageRect.y() + imageRect.height())
-            );
-
-            gradient.setColorAt(0.0, QColor(0, 0, 0, 150));
-            gradient.setColorAt(1.0, QColor(0, 0, 0, 60));
-
             painter->setBrush(gradient);
             painter->setPen(Qt::NoPen);
 
             QRect shadowRect = imageRect;
-            shadowRect.translate(3, 3);
+            shadowRect.translate(PADDING / 2, PADDING / 2);
 
             painter->fillRect(shadowRect, gradient);
 

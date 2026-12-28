@@ -38,7 +38,7 @@ class FolderCardDelegate : public QStyledItemDelegate {
         float cardRatio;
 
         // padding for pixmap and name
-        int PADDING = 5;
+        int PADDING = 10;
 
         // padding between pixmap and name
         int PIXMAPNAMEPADDING = 10;
