@@ -12,6 +12,7 @@
 #include <QMetaObject>
 #include <QTimer>
 #include <QThreadPool>
+#include <QPersistentModelIndex>
 
 FolderCardDelegate::FolderCardDelegate(QWidget *parent) : QStyledItemDelegate(parent) {
 
@@ -30,6 +31,19 @@ FolderCardDelegate::FolderCardDelegate(QWidget *parent) : QStyledItemDelegate(pa
                     QThreadPool::globalInstance()->start(worker);
                 }
     );
+
+    swapTimingTimer = new QTimer(this);
+    swapTimingTimer->setSingleShot(true);
+
+    connect(swapTimingTimer, &QTimer::timeout,
+                this, [this](){
+                    emit setUpNextPreview();
+                }
+    );
+
+
+    connect(this, &FolderCardDelegate::setUpNextPreview,
+                this, &FolderCardDelegate::prepareNextPreview);
 
     readSettings();
 }
@@ -68,49 +82,66 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
         cardWidth * cardRatio
     );
 
-    QFileInfo folderMetadata = index.data(Qt::UserRole).value<QFileInfo>();
+    // folder image preview confirmed
+    if (index == QModelIndex(previewCache.index) && !previewCache.pixmaps.isEmpty()) {
 
-    // add rendered image from cache
-    if (folderNameToPixmapCache.contains(folderMetadata.fileName())) {
-
-        painter->drawPixmap(imageRect, folderNameToPixmapCache.value(folderMetadata.fileName()));
+        painter->drawPixmap(imageRect, previewCache.pixmaps[previewCache.previewIndex]);
+        qDebug() << "Rendering preview (index, previewIndex):" << previewCache.index.row() << previewCache.previewIndex;
+        swapTimingTimer->start(swapTiming);
     }
-    // add placeholder pixmap and image if not in cache
+    // normal folder image render
     else {
 
-        QPixmap pixmap(cardWidth, cardWidth * cardRatio);
-        pixmap.fill(QColor(74, 74, 74, 50));
+        QFileInfo folderMetadata = index.data(Qt::UserRole).value<QFileInfo>();
 
-        painter->drawPixmap(imageRect, pixmap);
+        // add rendered image from cache
+        if (folderNameToPixmapCache.contains(folderMetadata.fileName())) {
 
-        QRect placeholderRect(
-            imageRect.left() + (imageRect.width() - placeholder.width()) / 2,
-            imageRect.top() + (imageRect.height() - placeholder.height()) / 2,
-            placeholder.width(),
-            placeholder.height()
+            painter->drawPixmap(imageRect, folderNameToPixmapCache.value(folderMetadata.fileName()));
+        }
+        // add placeholder pixmap and image if not in cache
+        else {
+
+            QPixmap pixmap(cardWidth, cardWidth * cardRatio);
+            pixmap.fill(QColor(74, 74, 74, 50));
+
+            painter->drawPixmap(imageRect, pixmap);
+
+            QRect placeholderRect(
+                imageRect.left() + (imageRect.width() - placeholder.width()) / 2,
+                imageRect.top() + (imageRect.height() - placeholder.height()) / 2,
+                placeholder.width(),
+                placeholder.height()
+            );
+
+            painter->drawPixmap(placeholderRect, placeholder);
+        }
+
+        // adding item name
+        QFontMetrics metrics(option.font);
+        QString elided = metrics.elidedText(
+            folderMetadata.fileName(),
+            Qt::ElideMiddle,
+            itemRect.width() - PADDING * 2
         );
 
-        painter->drawPixmap(placeholderRect, placeholder);
+        QRect nameRect(
+            itemRect.left() + PADDING,
+            imageRect.bottom() + PIXMAPNAMEPADDING,
+            itemRect.width() - PADDING * 2,
+            metrics.height()
+        );
+
+        painter->drawText(nameRect, Qt::AlignCenter, elided);
     }
-
-    // adding item name
-    QFontMetrics metrics(option.font);
-    QString elided = metrics.elidedText(
-        folderMetadata.fileName(),
-        Qt::ElideMiddle,
-        itemRect.width() - PADDING * 2
-    );
-
-    QRect nameRect(
-        itemRect.left() + PADDING,
-        imageRect.bottom() + PIXMAPNAMEPADDING,
-        itemRect.width() - PADDING * 2,
-        metrics.height()
-    );
-
-    painter->drawText(nameRect, Qt::AlignCenter, elided);
-
     painter->restore();
+}
+
+void FolderCardDelegate::resetPreviewCache() {
+
+    previewCache.index = QPersistentModelIndex();
+    previewCache.pixmaps.clear();
+    previewCache.previewIndex = 1;
 }
 
 void FolderCardDelegate::readSettings() {
@@ -119,6 +150,7 @@ void FolderCardDelegate::readSettings() {
     settings.beginGroup("settings");
     cardWidth = settings.value("selectedSizeVal").toInt();
     cardRatio = std::round(settings.value("cardRatio").toFloat() * 1000.0) / 1000.0;
+    swapTiming = settings.value("cardSwapTiming").toInt();
     settings.endGroup();
 
     emit sizeHintChanged(QModelIndex{});
@@ -159,6 +191,7 @@ void FolderCardDelegate::cacheRenderedItem(QPersistentModelIndex index, QPixmap 
 void FolderCardDelegate::cardEntered(QPersistentModelIndex index) {
 
     qDebug() << "Entered card" << index.row();
+    resetPreviewCache();
     previewCache.index = index;
     previewTimer->start(PREVIEWTHRESHOLD);
 }
@@ -166,6 +199,11 @@ void FolderCardDelegate::cardEntered(QPersistentModelIndex index) {
 void FolderCardDelegate::cardLeft() {
 
     qDebug() << "Left card";
+    resetPreviewCache();
+
+    QMetaObject::invokeMethod(this, [this](){
+        emit indexUpdated(previewCache.index);
+    }, Qt::QueuedConnection);
 }
 
 void FolderCardDelegate::receiveRenderedPreviews(QPersistentModelIndex index, QList<QPixmap> pixmaps) {
@@ -179,10 +217,21 @@ void FolderCardDelegate::receiveRenderedPreviews(QPersistentModelIndex index, QL
 
         QMetaObject::invokeMethod(this, [this, index](){
             emit indexUpdated(index);
-        });
+        }, Qt::QueuedConnection);
     }
 }
 
+void FolderCardDelegate::prepareNextPreview() {
+
+    if (previewCache.pixmaps.isEmpty()) return;
+
+    previewCache.previewIndex++;
+    if (previewCache.previewIndex > previewCache.pixmaps.size() - 1) previewCache.previewIndex = 0;
+
+    QMetaObject::invokeMethod(this, [this](){
+        emit indexUpdated(previewCache.index);
+    }, Qt::QueuedConnection);
+}
 
 
 

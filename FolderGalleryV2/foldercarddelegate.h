@@ -32,7 +32,7 @@ class FolderCardDelegate : public QStyledItemDelegate {
                     const QModelIndex &index) const override;
 
     private:
-        int cardWidth;
+        int cardWidth, swapTiming;
 
         float cardRatio;
 
@@ -59,6 +59,7 @@ class FolderCardDelegate : public QStyledItemDelegate {
         struct previewCache {
             QPersistentModelIndex index;
             QList<QPixmap> pixmaps;
+            int previewIndex;
         };
 
         previewCache previewCache;
@@ -74,6 +75,14 @@ class FolderCardDelegate : public QStyledItemDelegate {
          * preview render
          */
         int PREVIEWTHRESHOLD = 500;
+
+        /**
+         * @brief resetPreviewCache - invalidates the model index, clears the
+         * pixmap list, and resets previewIndex to 1
+         */
+        void resetPreviewCache();
+
+        QTimer *swapTimingTimer;
 
     public slots:
         /**
@@ -116,6 +125,13 @@ class FolderCardDelegate : public QStyledItemDelegate {
          */
         void receiveRenderedPreviews(QPersistentModelIndex index, QList<QPixmap> pixmaps);
 
+    private slots:
+        /**
+         * @brief prepareNextPreview - called to increment preview index and inform
+         * view to update
+         */
+        void prepareNextPreview();
+
     signals:
         /**
          * @brief indecesToRender - emitted to confirm indeces requiring
@@ -130,6 +146,11 @@ class FolderCardDelegate : public QStyledItemDelegate {
          * @param index
          */
         void indexUpdated(QPersistentModelIndex index);
+
+        /**
+         * @brief setUpNextPreview - emitted to prepare next preview render
+         */
+        void setUpNextPreview() const;
 };
 
 #endif // FOLDERCARDDELEGATE_H

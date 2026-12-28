@@ -19,6 +19,8 @@ PreviewWorker::PreviewWorker(QPersistentModelIndex index, QWidget *parent) : QOb
 
 void PreviewWorker::run() {
 
+    if (!previewIndex.isValid()) return;
+
     QFileInfoList files = previewIndex.data(Qt::UserRole + 1).value<QFileInfoList>();
 
     if (files.size() < cardRenderAmount) cardRenderAmount = files.size();

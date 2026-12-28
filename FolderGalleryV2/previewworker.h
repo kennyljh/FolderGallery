@@ -17,7 +17,8 @@ class PreviewWorker : public QObject, public QRunnable {
         explicit PreviewWorker(QPersistentModelIndex index, QWidget *parent = nullptr);
 
     private:
-        int cardWidth, cardRatio, cardRenderAmount;
+        int cardWidth, cardRenderAmount;
+        float cardRatio;
 
         /**
          * @brief run - renders preview images based on preferences
