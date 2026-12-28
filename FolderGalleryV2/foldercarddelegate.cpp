@@ -13,12 +13,13 @@
 #include <QTimer>
 #include <QThreadPool>
 #include <QPersistentModelIndex>
+#include <QElapsedTimer>
+#include <QApplication>
 
 FolderCardDelegate::FolderCardDelegate(QWidget *parent) : QStyledItemDelegate(parent) {
 
     previewTimer = new QTimer(this);
     previewTimer->setSingleShot(true);
-
     connect(previewTimer, &QTimer::timeout,
                 this, [this](){
                     qDebug() << "Preview threshold reached for" << previewCache.index.row();
@@ -34,13 +35,11 @@ FolderCardDelegate::FolderCardDelegate(QWidget *parent) : QStyledItemDelegate(pa
 
     swapTimingTimer = new QTimer(this);
     swapTimingTimer->setSingleShot(true);
-
     connect(swapTimingTimer, &QTimer::timeout,
                 this, [this](){
                     emit setUpNextPreview();
                 }
     );
-
 
     connect(this, &FolderCardDelegate::setUpNextPreview,
                 this, &FolderCardDelegate::prepareNextPreview);
@@ -87,6 +86,27 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
 
         painter->drawPixmap(imageRect, previewCache.pixmaps[previewCache.previewIndex]);
         qDebug() << "Rendering preview (index, previewIndex):" << previewCache.index.row() << previewCache.previewIndex;
+
+        QList<QRect> rects = getProgressRects(
+            itemRect, QFontMetrics(option.font).height(), previewCache.pixmaps.size()
+        );
+
+        for (int i = 0; i < rects.size(); i++) {
+
+            QRect rect = rects[i];
+
+            painter->setBrush(QColor(0, 0, 0, 150));
+            painter->drawRect(rect);
+
+            QRect fillRect = rect;
+            fillRect.setWidth(rect.width() * (i <= previewCache.previewIndex ? 1 : 0));
+
+            if (fillRect.width() > 0) {
+
+                painter->setBrush(QColor(Qt::white));
+                painter->drawRect(fillRect);
+            }
+        }
         swapTimingTimer->start(swapTiming);
     }
     // normal folder image render
@@ -141,7 +161,29 @@ void FolderCardDelegate::resetPreviewCache() {
 
     previewCache.index = QPersistentModelIndex();
     previewCache.pixmaps.clear();
-    previewCache.previewIndex = 1;
+    previewCache.previewIndex = 0;
+}
+
+QList<QRect> FolderCardDelegate::getProgressRects(QRect itemRect, int height, int previewSize) const {
+
+    int rectLimit = previewSize < cardPreviewAmount ? previewSize : cardPreviewAmount;
+
+    QList<QRect> rects;
+
+    int totalWidth = itemRect.width() - PADDING * 2;
+    int segmentWidth = totalWidth / rectLimit;
+
+    for (int i = 0; i < rectLimit; i++) {
+
+        QRect rect(
+            itemRect.x() + i * segmentWidth + PADDING,
+            itemRect.y() + itemRect.height() - PADDING - height,
+            segmentWidth,
+            height / 2
+        );
+        rects.append(rect);
+    }
+    return rects;
 }
 
 void FolderCardDelegate::readSettings() {
@@ -151,6 +193,7 @@ void FolderCardDelegate::readSettings() {
     cardWidth = settings.value("selectedSizeVal").toInt();
     cardRatio = std::round(settings.value("cardRatio").toFloat() * 1000.0) / 1000.0;
     swapTiming = settings.value("cardSwapTiming").toInt();
+    cardPreviewAmount = settings.value("cardPreviewAmount").toInt();
     settings.endGroup();
 
     emit sizeHintChanged(QModelIndex{});
@@ -212,7 +255,6 @@ void FolderCardDelegate::receiveRenderedPreviews(QPersistentModelIndex index, QL
     if (previewCache.index == index) {
 
         previewCache.pixmaps = pixmaps;
-
         qDebug() << "Rendered pixmaps" << previewCache.pixmaps.size();
 
         QMetaObject::invokeMethod(this, [this, index](){

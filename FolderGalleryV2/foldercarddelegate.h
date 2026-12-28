@@ -7,6 +7,7 @@
 #include <QHash>
 #include <QPersistentModelIndex>
 #include <QTimer>
+#include <QElapsedTimer>
 
 class FolderCardDelegate : public QStyledItemDelegate {
     Q_OBJECT
@@ -32,7 +33,7 @@ class FolderCardDelegate : public QStyledItemDelegate {
                     const QModelIndex &index) const override;
 
     private:
-        int cardWidth, swapTiming;
+        int cardWidth, swapTiming, cardPreviewAmount;
 
         float cardRatio;
 
@@ -82,7 +83,21 @@ class FolderCardDelegate : public QStyledItemDelegate {
          */
         void resetPreviewCache();
 
+        /**
+         * @brief swapTimingTimer - determines when the next preview image
+         * should be shown
+         */
         QTimer *swapTimingTimer;
+
+        /**
+         * @brief getProgressRects - retrieves rects for preview progress
+         * bar
+         * @param itemRect - given QRect of the item
+         * @param height - given height of the progress bar
+         * @param previewSize - size of preview pixmap list
+         * @return
+         */
+        QList<QRect> getProgressRects(QRect itemRect, int height, int previewSize) const;
 
     public slots:
         /**
@@ -118,8 +133,8 @@ class FolderCardDelegate : public QStyledItemDelegate {
         void cardLeft();
 
         /**
-         * @brief receiveRenderedPreviews - called when previews having finished
-         * rendering for model index
+         * @brief receiveRenderedPreviews - called when preview rendering for model
+         * index has completed
          * @param index - given model index
          * @param pixmaps - rendered previews
          */
