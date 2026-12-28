@@ -101,12 +101,6 @@ class FolderCardDelegate : public QStyledItemDelegate {
         QList<QRectF> getProgressRects(QRect itemRect, int height, int previewSize) const;
 
         /**
-         * @brief prepareNextPreview - called to increment preview index and inform
-         * view to update
-         */
-        void prepareNextPreview();
-
-        /**
          * @brief opacityStore - stores the opacity values of items
          */
         QHash<QPersistentModelIndex, double> opacityStore;
@@ -123,6 +117,13 @@ class FolderCardDelegate : public QStyledItemDelegate {
          * @param duration - given fade in duration
          */
         void createFadeAnimation(QPersistentModelIndex index, int duration);
+
+    private slots:
+        /**
+         * @brief prepareNextPreview - called to increment preview index and inform
+         * view to update
+         */
+        void prepareNextPreview();
 
         /**
          * @brief applyOrSkipFade - called to decide and apply fade only

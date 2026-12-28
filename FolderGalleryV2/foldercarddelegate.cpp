@@ -220,20 +220,6 @@ QList<QRectF> FolderCardDelegate::getProgressRects(QRect itemRect, int height, i
     return rects;
 }
 
-void FolderCardDelegate::prepareNextPreview() {
-
-    if (previewCache.pixmaps.isEmpty()) return;
-
-    previewCache.previewIndex++;
-    if (previewCache.previewIndex > previewCache.pixmaps.size() - 1) previewCache.previewIndex = 0;
-
-    QMetaObject::invokeMethod(this, [this](){
-        emit indexUpdated(previewCache.index);
-    }, Qt::QueuedConnection);
-
-    swapTimingTimer->start(swapTiming);
-}
-
 void FolderCardDelegate::createFadeAnimation(QPersistentModelIndex index, int duration) {
 
     QVariantAnimation *fade = new QVariantAnimation(this);
@@ -250,6 +236,20 @@ void FolderCardDelegate::createFadeAnimation(QPersistentModelIndex index, int du
     );
 
     fade->start(QAbstractAnimation::DeleteWhenStopped);
+}
+
+void FolderCardDelegate::prepareNextPreview() {
+
+    if (previewCache.pixmaps.isEmpty()) return;
+
+    previewCache.previewIndex++;
+    if (previewCache.previewIndex > previewCache.pixmaps.size() - 1) previewCache.previewIndex = 0;
+
+    QMetaObject::invokeMethod(this, [this](){
+        emit indexUpdated(previewCache.index);
+    }, Qt::QueuedConnection);
+
+    swapTimingTimer->start(swapTiming);
 }
 
 void FolderCardDelegate::applyOrSkipFade(QPersistentModelIndex index, bool previouslyEmpty) {
