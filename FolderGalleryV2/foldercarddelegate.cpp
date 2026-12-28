@@ -15,6 +15,7 @@
 #include <QPersistentModelIndex>
 #include <QElapsedTimer>
 #include <QLinearGradient>
+#include <QRectF>
 
 FolderCardDelegate::FolderCardDelegate(QWidget *parent) : QStyledItemDelegate(parent) {
 
@@ -103,21 +104,21 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
         painter->drawPixmap(imageRect, previewCache.pixmaps[previewCache.previewIndex]);
         qDebug() << "Rendering preview (index, previewIndex):" << previewCache.index.row() << previewCache.previewIndex;
 
-        QList<QRect> rects = getProgressRects(
+        QList<QRectF> rects = getProgressRects(
             itemRect, QFontMetrics(option.font).height(), previewCache.pixmaps.size()
         );
 
         // draw progress bars
         for (int i = 0; i < rects.size(); i++) {
 
-            QRect rect = rects[i];
+            QRectF rect = rects[i];
 
             painter->setPen(Qt::SolidLine);
             painter->setPen(Qt::black);
             painter->setBrush(QColor(0, 0, 0, 150));
             painter->drawRect(rect);
 
-            QRect fillRect = rect;
+            QRectF fillRect = rect;
             fillRect.setWidth(rect.width() * (i <= previewCache.previewIndex ? 1 : 0));
 
             if (fillRect.width() > 0) {
@@ -191,18 +192,18 @@ void FolderCardDelegate::resetPreviewCache() {
     previewCache.previewIndex = 0;
 }
 
-QList<QRect> FolderCardDelegate::getProgressRects(QRect itemRect, int height, int previewSize) const {
+QList<QRectF> FolderCardDelegate::getProgressRects(QRect itemRect, int height, int previewSize) const {
 
     int rectLimit = previewSize < cardPreviewAmount ? previewSize : cardPreviewAmount;
 
-    QList<QRect> rects;
+    QList<QRectF> rects;
 
-    int totalWidth = itemRect.width() - PADDING * 2;
-    int segmentWidth = totalWidth / rectLimit;
+    double totalWidth = itemRect.width() - PADDING * 2;
+    double segmentWidth = totalWidth / rectLimit * 1.0;
 
     for (int i = 0; i < rectLimit; i++) {
 
-        QRect rect(
+        QRectF rect(
             itemRect.x() + i * segmentWidth + PADDING,
             itemRect.y() + itemRect.height() - PADDING - height,
             segmentWidth,
@@ -275,6 +276,7 @@ void FolderCardDelegate::cacheRenderedItem(QPersistentModelIndex index, QPixmap 
 void FolderCardDelegate::cardEntered(QPersistentModelIndex index) {
 
     qDebug() << "Entered card" << index.row();
+    emit indexUpdated(previewCache.index);
     resetPreviewCache();
     previewCache.index = index;
     previewTimer->start(PREVIEWTHRESHOLD);

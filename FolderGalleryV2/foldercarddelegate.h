@@ -97,7 +97,7 @@ class FolderCardDelegate : public QStyledItemDelegate {
          * @param previewSize - size of preview pixmap list
          * @return
          */
-        QList<QRect> getProgressRects(QRect itemRect, int height, int previewSize) const;
+        QList<QRectF> getProgressRects(QRect itemRect, int height, int previewSize) const;
 
         /**
          * @brief prepareNextPreview - called to increment preview index and inform
