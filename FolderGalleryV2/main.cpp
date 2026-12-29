@@ -1,6 +1,7 @@
 #include "gallerywindow.h"
 #include "settingsdialog.h"
 #include "viewchangedialog.h"
+#include "folderwindow.h"
 
 #include <QApplication>
 #include <QSettings>
@@ -45,6 +46,9 @@ int main (int argc, char *argv[]) {
 
     QObject::connect(&galleryWindow, &GalleryWindow::cardClicked, [](QModelIndex index){
         qDebug() << "Clicked card" << index.row();
+
+        FolderWindow *window = new FolderWindow(index);
+        window->show();
     });
 
     return app.exec();

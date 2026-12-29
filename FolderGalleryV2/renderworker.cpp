@@ -33,6 +33,7 @@ void RenderWorker::run() {
 
         // scale down image with QImageReader to prevent exceeding buffer
         QImageReader reader(list.first().absoluteFilePath());
+        reader.setAllocationLimit(512);
 
         int imageWidth = reader.size().width();
         int imageHeight = reader.size().height();

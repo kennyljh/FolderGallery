@@ -36,7 +36,8 @@ void PreviewWorker::run() {
         QFileInfo file = files[index];
 
         // scale down image with QImageReader to prevent exceeding buffer
-        QImageReader reader(file.absoluteFilePath());
+        QImageReader reader(file.absoluteFilePath());\
+        reader.setAllocationLimit(512);
 
         int imageWidth = reader.size().width();
         int imageHeight = reader.size().height();

@@ -9,6 +9,8 @@
 
 FileCardDelegate::FileCardDelegate(QWidget *parent) : QStyledItemDelegate(parent) {
 
+    connect(this, &FileCardDelegate::pixmapCached,
+                this, &FileCardDelegate::applyOrSkipFade);
     readSettings();
 }
 
@@ -56,7 +58,7 @@ void FileCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
     gradient.setColorAt(1.0, QColor(0, 0, 0, 40));
 
     // file image rendering
-    QFileInfo fileMetadata = index.data(Qt::UserRole + 1).value<QFileInfo>();
+    QFileInfo fileMetadata = index.data(Qt::UserRole + 1).value<QFileInfoList>().first();
 
     // add rendered image from cache
     if (fileNameToPixmapCache.contains(fileMetadata.fileName())) {
@@ -108,6 +110,8 @@ void FileCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
 
     painter->setPen(option.palette.color(QPalette::Text));
     painter->drawText(nameRect, Qt::AlignCenter, elided);
+
+    painter->restore();
 }
 
 void FileCardDelegate::createFadeAnimation(QPersistentModelIndex index, int duration) {
@@ -157,10 +161,10 @@ void FileCardDelegate::indecesToVerify(QSet<QPersistentModelIndex> indeces) {
 
     for (QPersistentModelIndex pIndex : indeces) {
 
-        QFileInfo folderMetadata = pIndex.data(Qt::UserRole).value<QFileInfo>();
+        QFileInfo fileMetadata = pIndex.data(Qt::UserRole + 1).value<QFileInfoList>().first();
 
-        if (fileNameToPixmapCache.contains(folderMetadata.fileName()) &&
-            fileNameToPixmapCache.value(folderMetadata.fileName()).width() == cardWidth) {
+        if (fileNameToPixmapCache.contains(fileMetadata.fileName()) &&
+            fileNameToPixmapCache.value(fileMetadata.fileName()).width() == cardWidth) {
 
             continue;
         }
@@ -174,9 +178,9 @@ void FileCardDelegate::indecesToVerify(QSet<QPersistentModelIndex> indeces) {
 
 void FileCardDelegate::cacheRenderedItem(QPersistentModelIndex index, QPixmap pixmap){
 
-    QFileInfo folderMetadata = index.data(Qt::UserRole).value<QFileInfo>();
-    bool isEmpty = fileNameToPixmapCache.value(folderMetadata.fileName()).isNull() ? true : false;
-    fileNameToPixmapCache.insert(folderMetadata.fileName(), pixmap);
+    QFileInfo fileMetadata = index.data(Qt::UserRole + 1).value<QFileInfoList>().first();
+    bool isEmpty = fileNameToPixmapCache.value(fileMetadata.fileName()).isNull() ? true : false;
+    fileNameToPixmapCache.insert(fileMetadata.fileName(), pixmap);
 
     QMetaObject::invokeMethod(this, [this, index, isEmpty](){
         emit pixmapCached(index, isEmpty);
