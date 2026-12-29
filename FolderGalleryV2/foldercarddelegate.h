@@ -207,6 +207,12 @@ class FolderCardDelegate : public QStyledItemDelegate {
          * @param previouslyEmpty - if the cache was previously empty
          */
         void pixmapCached(QPersistentModelIndex index, bool previouslyEmpty);
+
+        /**
+         * @brief previewChanged - emitted when the preview image has changed
+         * @param index - given model index
+         */
+        void previewChanged(QPersistentModelIndex index);
 };
 
 #endif // FOLDERCARDDELEGATE_H

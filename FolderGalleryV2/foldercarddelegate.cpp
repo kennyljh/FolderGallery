@@ -45,6 +45,8 @@ FolderCardDelegate::FolderCardDelegate(QWidget *parent) : QStyledItemDelegate(pa
 
     connect(this, &FolderCardDelegate::pixmapCached,
                 this, &FolderCardDelegate::applyOrSkipFade);
+    connect(this, &FolderCardDelegate::previewChanged,
+                this, &FolderCardDelegate::createProgressAnimation);
 
     readSettings();
 }
@@ -249,9 +251,6 @@ void FolderCardDelegate::createFadeAnimation(QPersistentModelIndex index, int du
 
 void FolderCardDelegate::createProgressAnimation(QPersistentModelIndex index) {
 
-    // prevents new progress bar from "popping" with 1.0 value
-    progressBarVal = 0.0;
-
     QVariantAnimation *progress = new QVariantAnimation(this);
     progress->setDuration(swapTiming);
     progress->setStartValue(0.0);
@@ -272,10 +271,13 @@ void FolderCardDelegate::prepareNextPreview() {
     if (previewCache.pixmaps.isEmpty()) return;
 
     previewCache.previewIndex++;
+    // prevents new progress bar from "popping" with 1.0 value
+    progressBarVal = 0.0;
+
     if (previewCache.previewIndex > previewCache.pixmaps.size() - 1) previewCache.previewIndex = 0;
 
     QMetaObject::invokeMethod(this, [this](){
-        createProgressAnimation(previewCache.index);
+        emit previewChanged(previewCache.index);
         emit indexUpdated(previewCache.index);
     }, Qt::QueuedConnection);
 
@@ -368,7 +370,7 @@ void FolderCardDelegate::receiveRenderedPreviews(QPersistentModelIndex index, QL
 
         QMetaObject::invokeMethod(this, [this, index](){
             emit indexUpdated(index);
-            createProgressAnimation(index);
+            emit previewChanged(index);
             swapTimingTimer->start(swapTiming);
         }, Qt::QueuedConnection);
     }
