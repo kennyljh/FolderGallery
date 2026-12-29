@@ -242,7 +242,7 @@ void FolderCardDelegate::createFadeAnimation(QPersistentModelIndex index, int du
     connect(fade, &QVariantAnimation::valueChanged,
                 this, [this, index](const QVariant &value){
                     opacityStore[index] = value.toDouble();
-                    if (index.isValid()) emit indexUpdated(index);
+                    emit indexUpdated(index);
                 }
     );
 
@@ -259,7 +259,7 @@ void FolderCardDelegate::createProgressAnimation(QPersistentModelIndex index) {
     connect(progress, &QVariantAnimation::valueChanged,
                 this, [this, index](const QVariant &value){
                     progressBarVal = value.toDouble();
-                    if (index.isValid()) emit indexUpdated(index);
+                    emit indexUpdated(index);
                 }
     );
 
@@ -271,6 +271,7 @@ void FolderCardDelegate::prepareNextPreview() {
     if (previewCache.pixmaps.isEmpty()) return;
 
     previewCache.previewIndex++;
+
     // prevents new progress bar from "popping" with 1.0 value
     progressBarVal = 0.0;
 
