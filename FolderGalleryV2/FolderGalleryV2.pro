@@ -8,6 +8,7 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 HEADERS += \
     adaptivescrollbar.h \
     filecarddelegate.h \
+    fileworker.h \
     filterdialog.h \
     foldercarddelegate.h \
     folderprocessor.h \
@@ -23,6 +24,7 @@ HEADERS += \
 SOURCES += \
     adaptivescrollbar.cpp \
     filecarddelegate.cpp \
+    fileworker.cpp \
     filterdialog.cpp \
     foldercarddelegate.cpp \
     folderprocessor.cpp \

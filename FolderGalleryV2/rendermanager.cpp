@@ -30,6 +30,11 @@ void RenderManager::initView(QListView *view) {
     this->view = view;
 }
 
+void RenderManager::setMode(RenderMode mode) {
+
+    this->mode = mode;
+}
+
 QSet<QPersistentModelIndex> RenderManager::getVisibleIndexSet(QListView *view) {
 
     if (!view) {
@@ -74,6 +79,8 @@ void RenderManager::startRenderTimer() {
 }
 
 void RenderManager::confirmIndecesToRender(QSet<QPersistentModelIndex> indeces){
+
+    //todo - change worker creation based on preference
 
     RenderWorker *worker = new RenderWorker(indeces);
     connect(worker, &RenderWorker::submitRenderedItem,

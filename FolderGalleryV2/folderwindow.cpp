@@ -62,6 +62,8 @@ FolderWindow::FolderWindow(QModelIndex index, QWidget *parent) : QMainWindow (pa
                         this, &FolderWindow::openFolder);
 
             currentDirLabel = new QLabel(index.data(Qt::UserRole).value<QFileInfo>().fileName(), topBarFrame);
+            currentDirLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+            currentDirLabel->setCursor(Qt::IBeamCursor);
 
             QFrame *vline = new QFrame(topBarFrame);
             vline->setFrameStyle(QFrame::VLine | QFrame::Sunken);
@@ -123,6 +125,7 @@ FolderWindow::FolderWindow(QModelIndex index, QWidget *parent) : QMainWindow (pa
             );
 
             manager->initView(filesLstView);
+            manager->setMode(RenderManager::FILES);
             connect(filesLstView->verticalScrollBar(), &QScrollBar::valueChanged,
                         manager, &RenderManager::startRenderTimer);
             connect(delegate, &FileCardDelegate::indexUpdated,

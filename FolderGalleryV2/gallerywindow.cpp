@@ -151,6 +151,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
                         delegate, &FolderCardDelegate::cardLeft);
 
             manager->initView(foldersLstView);
+            manager->setMode(RenderManager::FOLDERS);
             connect(foldersLstView->verticalScrollBar(), &QScrollBar::valueChanged,
                         manager, &RenderManager::startRenderTimer);
             connect(delegate, &FolderCardDelegate::indexUpdated,

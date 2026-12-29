@@ -22,8 +22,22 @@ class RenderManager : public QObject {
          */
         void initView(QListView *view);
 
+        enum RenderMode {
+            FOLDERS = 0,
+            FILES = 1,
+        };
+
+        /**
+         * @brief setMode - configures the manager to render based on folders
+         * or files
+         * @param mode - selected mode
+         */
+        void setMode(RenderMode mode);
+
     private:
         QListView *view;
+
+        RenderMode mode;
 
         /**
          * @brief VISIBILITYTHRESHOLD - time (ms) required for an item
