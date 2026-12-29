@@ -8,7 +8,6 @@
 #include <QPersistentModelIndex>
 #include <QTimer>
 #include <QElapsedTimer>
-#include <QVariantAnimation>
 
 class FolderCardDelegate : public QStyledItemDelegate {
     Q_OBJECT
@@ -132,8 +131,8 @@ class FolderCardDelegate : public QStyledItemDelegate {
 
     private slots:
         /**
-         * @brief prepareNextPreview - called to increment preview index, reset progress
-         * bar value, signal new progress bar animation and inform view to update
+         * @brief prepareNextPreview - called to increment preview index, signal
+         * new progress bar animation and inform view to update
          */
         void prepareNextPreview();
 

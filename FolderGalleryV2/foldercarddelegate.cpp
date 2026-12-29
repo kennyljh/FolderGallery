@@ -246,10 +246,13 @@ void FolderCardDelegate::createFadeAnimation(QPersistentModelIndex index, int du
                 }
     );
 
-    fade->start(QAbstractAnimation::DeleteWhenStopped);
+    fade->start(QVariantAnimation::DeleteWhenStopped);
 }
 
 void FolderCardDelegate::createProgressAnimation(QPersistentModelIndex index) {
+
+    // prevents new progress bar from "popping" with 1.0 value
+    progressBarVal = 0.0;
 
     QVariantAnimation *progress = new QVariantAnimation(this);
     progress->setDuration(swapTiming);
@@ -263,7 +266,7 @@ void FolderCardDelegate::createProgressAnimation(QPersistentModelIndex index) {
                 }
     );
 
-    progress->start(QAbstractAnimation::DeleteWhenStopped);
+    progress->start(QVariantAnimation::DeleteWhenStopped);
 }
 
 void FolderCardDelegate::prepareNextPreview() {
@@ -271,15 +274,10 @@ void FolderCardDelegate::prepareNextPreview() {
     if (previewCache.pixmaps.isEmpty()) return;
 
     previewCache.previewIndex++;
-
-    // prevents new progress bar from "popping" with 1.0 value
-    progressBarVal = 0.0;
-
     if (previewCache.previewIndex > previewCache.pixmaps.size() - 1) previewCache.previewIndex = 0;
 
     QMetaObject::invokeMethod(this, [this](){
         emit previewChanged(previewCache.index);
-        emit indexUpdated(previewCache.index);
     }, Qt::QueuedConnection);
 
     swapTimingTimer->start(swapTiming);
@@ -370,7 +368,6 @@ void FolderCardDelegate::receiveRenderedPreviews(QPersistentModelIndex index, QL
         qDebug() << "Rendered pixmaps" << previewCache.pixmaps.size();
 
         QMetaObject::invokeMethod(this, [this, index](){
-            emit indexUpdated(index);
             emit previewChanged(index);
             swapTimingTimer->start(swapTiming);
         }, Qt::QueuedConnection);

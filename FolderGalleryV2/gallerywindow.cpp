@@ -124,7 +124,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
             foldersLstView->setUniformItemSizes(true);
             foldersLstView->setResizeMode(QListView::Adjust);
             foldersLstView->setDragEnabled(false);
-            foldersLstView->setEditTriggers(QAbstractItemView::NoEditTriggers);
+            foldersLstView->setEditTriggers(QListView::NoEditTriggers);
             foldersLstView->setMouseTracking(true);
 
             scrollbar = new AdaptiveScrollbar(this);
@@ -132,7 +132,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
             scrollbar->readSettings();
 
             foldersLstView->installEventFilter(this);
-            connect(foldersLstView, &QAbstractItemView::entered,
+            connect(foldersLstView, &QListView::entered,
                         delegate, [this](QModelIndex index){
                             delegate->cardEntered(QPersistentModelIndex(index));
                             this->showMessage(
