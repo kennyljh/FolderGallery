@@ -90,7 +90,11 @@ void SettingsDialog::writeSettings() {
 
     settings.beginGroup("settings");
     settings.setValue("cardSwapTiming", swapTimingLnEdt->text().toInt());
-    settings.setValue("cardPreviewAmount", previewAmountLnEdt->text().toInt());
+
+    int previewAmount = previewAmountLnEdt->text().toInt();
+    if (previewAmount < MINPREVIEWAMOUNT) previewAmount = MINPREVIEWAMOUNT;
+    settings.setValue("cardPreviewAmount", previewAmount);
+
     settings.setValue("cardRatio", cardRatioLnEdit->text());
     settings.setValue("saveDirCheck", saveDirChkBox->isChecked());
     settings.setValue("showEmptyDir", showEmptyDirChkBox->isChecked());

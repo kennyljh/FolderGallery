@@ -18,6 +18,7 @@ class PreviewWorker : public QObject, public QRunnable {
 
     private:
         int cardWidth, cardRenderAmount;
+
         float cardRatio;
 
         /**

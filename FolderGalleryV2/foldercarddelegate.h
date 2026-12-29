@@ -9,6 +9,10 @@
 #include <QTimer>
 #include <QElapsedTimer>
 
+/**
+ * @brief The FolderCardDelegate class - responsible for deciding the appearance
+ * of folder items in the view
+ */
 class FolderCardDelegate : public QStyledItemDelegate {
     Q_OBJECT
     public:

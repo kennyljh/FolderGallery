@@ -16,6 +16,9 @@
 #include <QStandardItemModel>
 #include <QModelIndex>
 
+/**
+ * @brief The GalleryWindow class - home window of FolderGallery
+ */
 class GalleryWindow : public QMainWindow {
     Q_OBJECT
     public:
@@ -83,7 +86,7 @@ class GalleryWindow : public QMainWindow {
 
         /**
          * @brief initModelDataAsync - populates model with folder metadata
-         * @param folderNamesToMetadata
+         * @param folderNamesToMetadata - given folder metadata
          */
         void initModelDataAsync(
             const QMap<QString, FolderProcessor::folderMetadata> folderNamesToMetadata);
@@ -96,20 +99,20 @@ class GalleryWindow : public QMainWindow {
     protected:
         /**
          * @brief resizeEvent - saves window size preferences on resize
-         * @param event
+         * @param event - observed resize event
          */
         void resizeEvent(QResizeEvent *event) override;
 
         /**
          * @brief closeEvent - saves last directory accessed according to
          * preferences
-         * @param event
+         * @param event - observed close event
          */
         void closeEvent(QCloseEvent *event) override;
 
         /**
          * @brief changeEvent - detects if window is maximized
-         * @param event
+         * @param event - observed event
          */
         void changeEvent(QEvent *event) override;
 

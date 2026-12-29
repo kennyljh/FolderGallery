@@ -3,6 +3,10 @@
 
 #include <QStyledItemDelegate>
 
+/**
+ * @brief The FileCardDelegate class - responsible for deciding the appearance of
+ * file items in the view
+ */
 class FileCardDelegate : public QStyledItemDelegate {
     Q_OBJECT
     public:

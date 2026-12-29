@@ -13,6 +13,9 @@
 #include <QStandardItemModel>
 #include <QModelIndex>
 
+/**
+ * @brief The FolderWindow class - window of selected folders
+ */
 class FolderWindow : public QMainWindow {
     Q_OBJECT
     public:

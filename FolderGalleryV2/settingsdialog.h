@@ -49,6 +49,9 @@ class SettingsDialog : public QDialog {
          */
         void softResetSettings();
 
+        /**
+         * @brief MINPREVIEWAMOUNT - amount of previews needs to be at least 2
+         */
         int MINPREVIEWAMOUNT = 2;
 
     signals:

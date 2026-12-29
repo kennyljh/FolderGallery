@@ -22,6 +22,10 @@ class RenderManager : public QObject {
          */
         void initView(QListView *view);
 
+        /**
+         * @brief The RenderMode enum - FOLDERS = rendering folders, FILES =
+         * rendering files
+         */
         enum RenderMode {
             NOMODE = -1,
             FOLDERS = 0,
@@ -36,8 +40,10 @@ class RenderManager : public QObject {
         void setMode(RenderMode mode);
 
     private:
+        // current view
         QListView *view;
 
+        // current mode
         RenderMode mode = NOMODE;
 
         /**
