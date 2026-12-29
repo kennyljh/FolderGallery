@@ -83,7 +83,7 @@ void FileCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
         QRect shadowRect = imageRect;
         shadowRect.translate(PADDING / 2, PADDING / 2);
 
-        painter->setOpacity(opacityStore.value(QPersistentModelIndex(index), 1.0));
+        painter->setOpacity(opacityStore.value(QPersistentModelIndex(index), 0.0));
 
         painter->fillRect(shadowRect, gradient);
 
@@ -198,8 +198,8 @@ void FileCardDelegate::cacheRenderedItem(QPersistentModelIndex index, QPixmap pi
     fileNameToPixmapCache.insert(fileMetadata.fileName(), pixmap);
 
     QMetaObject::invokeMethod(this, [this, index, isEmpty](){
-        emit pixmapCached(index, isEmpty);
         emit sizeHintChanged(index);
+        emit pixmapCached(index, isEmpty);
     }, Qt::QueuedConnection);
 }
 
