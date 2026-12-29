@@ -23,6 +23,7 @@ class RenderManager : public QObject {
         void initView(QListView *view);
 
         enum RenderMode {
+            NOMODE = -1,
             FOLDERS = 0,
             FILES = 1,
         };
@@ -37,7 +38,7 @@ class RenderManager : public QObject {
     private:
         QListView *view;
 
-        RenderMode mode;
+        RenderMode mode = NOMODE;
 
         /**
          * @brief VISIBILITYTHRESHOLD - time (ms) required for an item

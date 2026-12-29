@@ -1,5 +1,6 @@
 #include "rendermanager.h"
 #include "renderworker.h"
+#include "fileworker.h"
 
 #include <QWidget>
 #include <QListView>
@@ -37,12 +38,6 @@ void RenderManager::setMode(RenderMode mode) {
 
 QSet<QPersistentModelIndex> RenderManager::getVisibleIndexSet(QListView *view) {
 
-    if (!view) {
-
-        qDebug() << "ListView not initialized through initView";
-        return {};
-    }
-
     QRect viewportRect = view->viewport()->rect();
     QModelIndex modelIndex = view->indexAt(viewportRect.topLeft());
 
@@ -74,21 +69,49 @@ QSet<QPersistentModelIndex> RenderManager::getVisibleIndexSet(QListView *view) {
 
 void RenderManager::startRenderTimer() {
 
+    if (!view) {
+
+        qDebug() << "ListView not initialized through initView";
+        return;
+    }
+
+    if (mode == NOMODE) {
+
+        qDebug() << "Mode not selected";
+        return;
+    }
+
     indexStore = getVisibleIndexSet(view);
     renderTimer->start(VISIBILITYTHRESHOLD);
 }
 
 void RenderManager::confirmIndecesToRender(QSet<QPersistentModelIndex> indeces){
 
-    //todo - change worker creation based on preference
+    switch (mode) {
 
-    RenderWorker *worker = new RenderWorker(indeces);
-    connect(worker, &RenderWorker::submitRenderedItem,
-                this, &RenderManager::itemRendered);
-    connect(worker, &RenderWorker::canDelete,
-                worker, &RenderWorker::deleteLater);
+        case FOLDERS: {
+            RenderWorker *worker = new RenderWorker(indeces);
+            connect(worker, &RenderWorker::submitRenderedItem,
+                        this, &RenderManager::itemRendered);
+            connect(worker, &RenderWorker::canDelete,
+                        worker, &RenderWorker::deleteLater);
 
-    QThreadPool::globalInstance()->start(worker);
+            QThreadPool::globalInstance()->start(worker);
+            break;
+        }
+        case FILES: {
+            FileWorker *worker = new FileWorker(indeces);
+            connect(worker, &FileWorker::submitRenderedItem,
+                        this, &RenderManager::itemRendered);
+            connect(worker, &FileWorker::canDelete,
+                        worker, &FileWorker::deleteLater);
+
+            QThreadPool::globalInstance()->start(worker);
+            break;
+        }
+        default:
+            return;
+    }
 }
 
 void RenderManager::itemRendered(QPersistentModelIndex index, QPixmap pixmap) {

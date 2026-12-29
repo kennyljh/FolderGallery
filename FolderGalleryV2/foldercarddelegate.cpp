@@ -223,7 +223,7 @@ QList<QRectF> FolderCardDelegate::getProgressRects(QRect itemRect, int height, i
 
         QRectF rect(
             itemRect.x() + i * segmentWidth + PADDING,
-            itemRect.y() + itemRect.height() - PADDING - height,
+            itemRect.y() + itemRect.height() - PADDING - height + height / 4,
             segmentWidth,
             height / 2
         );
