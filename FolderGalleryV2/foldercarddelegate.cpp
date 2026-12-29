@@ -123,7 +123,16 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
             painter->drawRect(rect);
 
             QRectF fillRect = rect;
-            fillRect.setWidth(rect.width() * (i <= previewCache.previewIndex ? 1 : 0));
+            double fillRatio = 0.0;
+
+            if (i < previewCache.previewIndex) {
+                fillRatio = 1.0;
+            }
+            else if (i == previewCache.previewIndex) {
+                fillRatio = progressBarVal;
+            }
+
+            fillRect.setWidth(rect.width() * fillRatio);
 
             if (fillRect.width() > 0) {
 
@@ -238,6 +247,26 @@ void FolderCardDelegate::createFadeAnimation(QPersistentModelIndex index, int du
     fade->start(QAbstractAnimation::DeleteWhenStopped);
 }
 
+void FolderCardDelegate::createProgressAnimation(QPersistentModelIndex index) {
+
+    // prevents new progress bar from "popping" with 1.0 value
+    progressBarVal = 0.0;
+
+    QVariantAnimation *progress = new QVariantAnimation(this);
+    progress->setDuration(swapTiming);
+    progress->setStartValue(0.0);
+    progress->setEndValue(1.0);
+
+    connect(progress, &QVariantAnimation::valueChanged,
+                this, [this, index](const QVariant &value){
+                    progressBarVal = value.toDouble();
+                    if (index.isValid()) emit indexUpdated(index);
+                }
+    );
+
+    progress->start(QAbstractAnimation::DeleteWhenStopped);
+}
+
 void FolderCardDelegate::prepareNextPreview() {
 
     if (previewCache.pixmaps.isEmpty()) return;
@@ -246,6 +275,7 @@ void FolderCardDelegate::prepareNextPreview() {
     if (previewCache.previewIndex > previewCache.pixmaps.size() - 1) previewCache.previewIndex = 0;
 
     QMetaObject::invokeMethod(this, [this](){
+        createProgressAnimation(previewCache.index);
         emit indexUpdated(previewCache.index);
     }, Qt::QueuedConnection);
 
@@ -338,6 +368,7 @@ void FolderCardDelegate::receiveRenderedPreviews(QPersistentModelIndex index, QL
 
         QMetaObject::invokeMethod(this, [this, index](){
             emit indexUpdated(index);
+            createProgressAnimation(index);
             swapTimingTimer->start(swapTiming);
         }, Qt::QueuedConnection);
     }

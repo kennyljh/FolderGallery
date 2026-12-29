@@ -118,6 +118,18 @@ class FolderCardDelegate : public QStyledItemDelegate {
          */
         void createFadeAnimation(QPersistentModelIndex index, int duration);
 
+        /**
+         * @brief progressBarVal - progress bar paint ratio value
+         */
+        double progressBarVal;
+
+        /**
+         * @brief createProgressAnimation - creates and starts progress value
+         * animation calculation
+         * @param index - given model index
+         */
+        void createProgressAnimation(QPersistentModelIndex index);
+
     private slots:
         /**
          * @brief prepareNextPreview - called to increment preview index and inform
@@ -188,11 +200,6 @@ class FolderCardDelegate : public QStyledItemDelegate {
          * @param index
          */
         void indexUpdated(QPersistentModelIndex index);
-
-        /**
-         * @brief setUpNextPreview - emitted to prepare next preview render
-         */
-        void setUpNextPreview() const;
 
         /**
          * @brief pixmapCached - emitted when an item has cached a pixmap
