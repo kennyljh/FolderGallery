@@ -11,8 +11,6 @@
 #include <QLabel>
 #include <QListView>
 #include <QStandardItemModel>
-#include <QResizeEvent>
-#include <QEvent>
 
 class FolderWindow : public QMainWindow {
     Q_OBJECT
@@ -68,19 +66,6 @@ class FolderWindow : public QMainWindow {
          * @brief openViewChange - opens the view change dialog
          */
         void openViewChange();
-
-    protected:
-        /**
-         * @brief resizeEvent - saves window size preferences on resize
-         * @param event
-         */
-        void resizeEvent(QResizeEvent *event) override;
-
-        /**
-         * @brief changeEvent - detects if window is maximized
-         * @param event
-         */
-        void changeEvent(QEvent *event) override;
 };
 
 #endif // FOLDERWINDOW_H
