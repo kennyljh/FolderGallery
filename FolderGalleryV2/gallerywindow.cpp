@@ -3,7 +3,6 @@
 #include "settingsdialog.h"
 #include "viewchangedialog.h"
 
-#include <QWidget>
 #include <QPushButton>
 #include <QFrame>
 #include <QVBoxLayout>
@@ -141,6 +140,11 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
                                 QString::number(index.data(Qt::UserRole + 1).value<QFileInfoList>().size()) +
                                 " items."
                             );
+                        }
+            );
+            connect(foldersLstView, &QListView::clicked,
+                        this, [this](const QModelIndex &index){
+                            emit cardClicked(index);
                         }
             );
             connect(this, &GalleryWindow::leftCard,

@@ -14,6 +14,7 @@
 #include <QEvent>
 #include <QListView>
 #include <QStandardItemModel>
+#include <QModelIndex>
 
 class GalleryWindow : public QMainWindow {
     Q_OBJECT
@@ -47,6 +48,12 @@ class GalleryWindow : public QMainWindow {
          * @brief leftCard - emitted when mouse leaves a card
          */
         void leftCard();
+
+        /**
+         * @brief cardClicked - emitted when a card is clicked
+         * @param index - clicked model index
+         */
+        void cardClicked(QModelIndex index);
 
     private slots:
         /**

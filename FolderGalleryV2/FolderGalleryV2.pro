@@ -17,6 +17,7 @@ HEADERS += \
     rendermanager.h \
     renderworker.h \
     settingsdialog.h \
+    sortingmanager.h \
     viewchangedialog.h
 
 SOURCES += \
@@ -32,6 +33,7 @@ SOURCES += \
     rendermanager.cpp \
     renderworker.cpp \
     settingsdialog.cpp \
+    sortingmanager.cpp \
     viewchangedialog.cpp
 
 RESOURCES += \

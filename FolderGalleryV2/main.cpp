@@ -4,6 +4,9 @@
 
 #include <QApplication>
 #include <QSettings>
+#include <QObject>
+#include <QIcon>
+#include <QModelIndex>
 
 /**
  * @brief firstTimeInit - initializes settings to default on first time startup
@@ -40,5 +43,20 @@ int main (int argc, char *argv[]) {
     GalleryWindow galleryWindow;
     galleryWindow.show();
 
+    QObject::connect(&galleryWindow, &GalleryWindow::cardClicked, [](QModelIndex index){
+        qDebug() << "Clicked card" << index.row();
+    });
+
     return app.exec();
 }
+
+
+
+
+
+
+
+
+
+
+

@@ -24,7 +24,7 @@ FolderCardDelegate::FolderCardDelegate(QWidget *parent) : QStyledItemDelegate(pa
     previewTimer->setSingleShot(true);
     connect(previewTimer, &QTimer::timeout,
                 this, [this](){
-                    qDebug() << "Preview threshold reached for" << previewCache.index.row();
+                    //qDebug() << "Preview threshold reached for" << previewCache.index.row();
                     PreviewWorker *worker = new PreviewWorker(previewCache.index);
                     connect(worker, &PreviewWorker::previewRendered,
                                 this, &FolderCardDelegate::receiveRenderedPreviews);
@@ -108,7 +108,7 @@ void FolderCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &op
 
         // draw image
         painter->drawPixmap(imageRect, previewCache.pixmaps[previewCache.previewIndex]);
-        qDebug() << "Rendering preview (index, previewIndex):" << previewCache.index.row() << previewCache.previewIndex;
+        //qDebug() << "Rendering preview (index, previewIndex):" << previewCache.index.row() << previewCache.previewIndex;
 
         QList<QRectF> rects = getProgressRects(
             itemRect, QFontMetrics(option.font).height(), previewCache.pixmaps.size()
@@ -342,7 +342,7 @@ void FolderCardDelegate::cacheRenderedItem(QPersistentModelIndex index, QPixmap 
 
 void FolderCardDelegate::cardEntered(QPersistentModelIndex index) {
 
-    qDebug() << "Entered card" << index.row();
+    //qDebug() << "Entered card" << index.row();
     emit indexUpdated(previewCache.index);
     resetPreviewCache();
     previewCache.index = index;
@@ -351,8 +351,7 @@ void FolderCardDelegate::cardEntered(QPersistentModelIndex index) {
 
 void FolderCardDelegate::cardLeft() {
 
-    qDebug() << "Left card";
-
+    //qDebug() << "Left card";
     QMetaObject::invokeMethod(this, [this](){
         emit indexUpdated(previewCache.index);
         resetPreviewCache();
@@ -365,7 +364,7 @@ void FolderCardDelegate::receiveRenderedPreviews(QPersistentModelIndex index, QL
     if (previewCache.index == index) {
 
         previewCache.pixmaps = pixmaps;
-        qDebug() << "Rendered pixmaps" << previewCache.pixmaps.size();
+        //qDebug() << "Rendered pixmaps" << previewCache.pixmaps.size();
 
         QMetaObject::invokeMethod(this, [this, index](){
             emit previewChanged(index);
