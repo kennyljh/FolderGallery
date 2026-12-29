@@ -26,7 +26,15 @@ QSize FileCardDelegate::sizeHint(const QStyleOptionViewItem &option,
         metrics.height() +
         PADDING;
 
-    return QSize(cardWidth + PADDING * 2, totalHeight);
+    // files comform to height but not width
+    QFileInfo fileMetadata = index.data(Qt::UserRole + 1).value<QFileInfoList>().first();
+
+    if (fileNameToPixmapCache.contains(fileMetadata.fileName())) {
+        return QSize(fileNameToPixmapCache.value(fileMetadata.fileName()).width() + PADDING * 2, totalHeight);
+    }
+    else {
+        return QSize(cardWidth + PADDING * 2, totalHeight);
+    }
 }
 
 void FileCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option,
@@ -63,6 +71,12 @@ void FileCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
     // add rendered image from cache
     if (fileNameToPixmapCache.contains(fileMetadata.fileName())) {
 
+        QPixmap pixmap(fileNameToPixmapCache.value(fileMetadata.fileName()));
+        imageRect.setX(
+            itemRect.left() + (itemRect.width() - pixmap.width()) / 2
+        );
+        imageRect.setWidth(pixmap.width());
+
         painter->setBrush(gradient);
         painter->setPen(Qt::NoPen);
 
@@ -73,7 +87,7 @@ void FileCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
 
         painter->fillRect(shadowRect, gradient);
 
-        painter->drawPixmap(imageRect, fileNameToPixmapCache.value(fileMetadata.fileName()));
+        painter->drawPixmap(imageRect, pixmap);
     }
     // add placeholder pixmap and image if not in cache
     else {
@@ -165,7 +179,7 @@ void FileCardDelegate::indecesToVerify(QSet<QPersistentModelIndex> indeces) {
         QFileInfo fileMetadata = pIndex.data(Qt::UserRole + 1).value<QFileInfoList>().first();
 
         if (fileNameToPixmapCache.contains(fileMetadata.fileName()) &&
-            fileNameToPixmapCache.value(fileMetadata.fileName()).width() == cardWidth) {
+            fileNameToPixmapCache.value(fileMetadata.fileName()).height() == std::trunc(cardWidth * cardRatio)) {
 
             continue;
         }
@@ -185,6 +199,7 @@ void FileCardDelegate::cacheRenderedItem(QPersistentModelIndex index, QPixmap pi
 
     QMetaObject::invokeMethod(this, [this, index, isEmpty](){
         emit pixmapCached(index, isEmpty);
+        emit sizeHintChanged(index);
     }, Qt::QueuedConnection);
 }
 

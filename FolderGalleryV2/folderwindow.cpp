@@ -41,7 +41,8 @@ FolderWindow::FolderWindow(QModelIndex index, QWidget *parent) : QMainWindow (pa
     connect(this, &FolderWindow::modelDataModified,
                 manager, &RenderManager::startRenderTimer);
     connect(delegate, &FileCardDelegate::sizeHintChanged,
-                manager, [this](){
+                manager, [this](const QModelIndex &index){
+                    if (index.isValid()) return;
                     QTimer::singleShot(500, [this](){
                         manager->startRenderTimer();
                     });
@@ -101,7 +102,6 @@ FolderWindow::FolderWindow(QModelIndex index, QWidget *parent) : QMainWindow (pa
             filesLstView->setModel(model);
             filesLstView->setItemDelegate(delegate);
             filesLstView->setViewMode(QListView::IconMode);
-            filesLstView->setUniformItemSizes(true);
             filesLstView->setResizeMode(QListView::Adjust);
             filesLstView->setDragEnabled(false);
             filesLstView->setEditTriggers(QListView::NoEditTriggers);

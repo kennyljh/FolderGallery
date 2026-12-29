@@ -49,6 +49,7 @@ int main (int argc, char *argv[]) {
 
         FolderWindow *window = new FolderWindow(index);
         window->show();
+        window->setAttribute(Qt::WA_DeleteOnClose);
     });
 
     return app.exec();
