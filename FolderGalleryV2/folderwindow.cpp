@@ -57,13 +57,14 @@ FolderWindow::FolderWindow(QModelIndex index, QWidget *parent) : QMainWindow (pa
         topBarLayout->setContentsMargins(5, 5, 5, 5);
 
             openFolderBtn = new QPushButton(QIcon(":/icons/folder-light.svg"), "", topBarFrame);
-            openFolderBtn->setToolTip("Select Directory");
+            openFolderBtn->setToolTip("Open Folder");
             connect(openFolderBtn, &QPushButton::clicked,
                         this, &FolderWindow::openFolder);
 
             currentDirLabel = new QLabel(index.data(Qt::UserRole).value<QFileInfo>().fileName(), topBarFrame);
             currentDirLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
             currentDirLabel->setCursor(Qt::IBeamCursor);
+            currentDirLabel->setStyleSheet("border-bottom: 1px solid #999999; border-radius: 0px;");
 
             QFrame *vline = new QFrame(topBarFrame);
             vline->setFrameStyle(QFrame::VLine | QFrame::Sunken);
@@ -145,6 +146,8 @@ FolderWindow::FolderWindow(QModelIndex index, QWidget *parent) : QMainWindow (pa
     statusBar()->showMessage(
         "Showing " + QString::number(index.data(Qt::UserRole + 1).value<QFileInfoList>().size()) + " items."
     );
+
+    setWindowTitle(index.data(Qt::UserRole).value<QFileInfo>().fileName());
 
     if (settings.value("maximize").toBool()) showMaximized();
     settings.endGroup();

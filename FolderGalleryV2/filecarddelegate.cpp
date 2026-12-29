@@ -108,6 +108,7 @@ void FileCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
         metrics.height()
     );
 
+    painter->setOpacity(1.0);
     painter->setPen(option.palette.color(QPalette::Text));
     painter->drawText(nameRect, Qt::AlignCenter, elided);
 
