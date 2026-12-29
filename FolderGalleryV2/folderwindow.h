@@ -11,6 +11,7 @@
 #include <QLabel>
 #include <QListView>
 #include <QStandardItemModel>
+#include <QModelIndex>
 
 class FolderWindow : public QMainWindow {
     Q_OBJECT
@@ -57,8 +58,9 @@ class FolderWindow : public QMainWindow {
         void openSettings();
 
         /**
-         * @brief initModelDataAsync - populates model with files metadata
-         * @param index
+         * @brief initModelDataAsync - populates model with files metadata from
+         * model index
+         * @param index - given model index
          */
         void initModelDataAsync(const QModelIndex index);
 
@@ -66,6 +68,13 @@ class FolderWindow : public QMainWindow {
          * @brief openViewChange - opens the view change dialog
          */
         void openViewChange();
+
+        /**
+         * @brief openFile - called to open image in local
+         * file explorer
+         * @param index - given model index
+         */
+        void openFile(const QModelIndex &index);
 };
 
 #endif // FOLDERWINDOW_H

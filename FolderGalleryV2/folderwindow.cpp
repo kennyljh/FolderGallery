@@ -16,6 +16,8 @@
 #include <QFileInfoList>
 #include <QStatusBar>
 #include <QThreadPool>
+#include <QDesktopServices>
+#include <QUrl>
 
 FolderWindow::FolderWindow(QModelIndex index, QWidget *parent) : QMainWindow (parent) {
 
@@ -120,10 +122,7 @@ FolderWindow::FolderWindow(QModelIndex index, QWidget *parent) : QMainWindow (pa
                         }
             );
             connect(filesLstView, &QListView::clicked,
-                        this, [this](const QModelIndex &index){
-                            // todo - open image with default image viewer
-                        }
-            );
+                        this, &FolderWindow::openFile);
 
             manager->initView(filesLstView);
             manager->setMode(RenderManager::FILES);
@@ -162,7 +161,14 @@ void FolderWindow::showMessage(const QString msg) {
 
 void FolderWindow::openFolder() {
 
-    //todo - open folder
+    QStandardItem *item = model->item(0);
+
+    if (item) {
+
+        QDesktopServices::openUrl(
+            QUrl::fromLocalFile(item->data(Qt::UserRole + 1).value<QFileInfoList>().first().absolutePath())
+        );
+    }
 }
 
 void FolderWindow::openSettings() {
@@ -220,3 +226,19 @@ void FolderWindow::openViewChange() {
 
     dialog->exec();
 }
+
+void FolderWindow::openFile(const QModelIndex &index) {
+
+    if (index.isValid()) {
+
+        QDesktopServices::openUrl(
+            QUrl::fromLocalFile(index.data(Qt::UserRole + 1).value<QFileInfoList>().first().absoluteFilePath())
+        );
+    }
+}
+
+
+
+
+
+
