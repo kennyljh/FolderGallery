@@ -11,7 +11,8 @@
 #include <QListView>
 #include <QStandardItemModel>
 
-class FolderWindow : public QMainWindow{
+class FolderWindow : public QMainWindow {
+    Q_OBJECT
     public:
         explicit FolderWindow(QModelIndex index, QWidget *parent = 0);
 

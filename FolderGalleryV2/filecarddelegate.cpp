@@ -1,3 +1,198 @@
 #include "filecarddelegate.h"
 
-FileCardDelegate::FileCardDelegate() {}
+#include <QFontMetrics>
+#include <QPainter>
+#include <QFileInfo>
+#include <QLinearGradient>
+#include <QVariantAnimation>
+#include <QSettings>
+
+FileCardDelegate::FileCardDelegate(QWidget *parent) : QStyledItemDelegate(parent) {
+
+    readSettings();
+}
+
+QSize FileCardDelegate::sizeHint(const QStyleOptionViewItem &option,
+                                    const QModelIndex &index) const {
+
+    QFontMetrics metrics(option.font);
+
+    int totalHeight =
+        PADDING +
+        cardWidth * cardRatio +
+        PIXMAPNAMEPADDING +
+        metrics.height() +
+        PADDING;
+
+    return QSize(cardWidth + PADDING * 2, totalHeight);
+}
+
+void FileCardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option,
+                                const QModelIndex &index) const {
+
+    QStyledItemDelegate::paint(painter, option, index);
+
+    painter->save();
+
+    painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
+
+    QRect itemRect = option.rect;
+
+    // calculating image rectangle
+    QRect imageRect(
+        itemRect.left() + (itemRect.width() - cardWidth) / 2,
+        itemRect.top() + PADDING,
+        cardWidth,
+        cardWidth * cardRatio
+    );
+
+    // shadow effect for images
+    QLinearGradient gradient(
+        imageRect.topLeft(),
+        QPoint(imageRect.x() + imageRect.width(), imageRect.y() + imageRect.height())
+    );
+
+    gradient.setColorAt(0.0, QColor(0, 0, 0, 150));
+    gradient.setColorAt(1.0, QColor(0, 0, 0, 40));
+
+    // file image rendering
+    QFileInfo fileMetadata = index.data(Qt::UserRole + 1).value<QFileInfo>();
+
+    // add rendered image from cache
+    if (fileNameToPixmapCache.contains(fileMetadata.fileName())) {
+
+        painter->setBrush(gradient);
+        painter->setPen(Qt::NoPen);
+
+        QRect shadowRect = imageRect;
+        shadowRect.translate(PADDING / 2, PADDING / 2);
+
+        painter->setOpacity(opacityStore.value(QPersistentModelIndex(index), 1.0));
+
+        painter->fillRect(shadowRect, gradient);
+
+        painter->drawPixmap(imageRect, fileNameToPixmapCache.value(fileMetadata.fileName()));
+    }
+    // add placeholder pixmap and image if not in cache
+    else {
+
+        QPixmap pixmap(cardWidth, cardWidth * cardRatio);
+        pixmap.fill(QColor(74, 74, 74, 50));
+
+        painter->drawPixmap(imageRect, pixmap);
+
+        QRect placeholderRect(
+            imageRect.left() + (imageRect.width() - placeholder.width()) / 2,
+            imageRect.top() + (imageRect.height() - placeholder.height()) / 2,
+            placeholder.width(),
+            placeholder.height()
+        );
+
+        painter->drawPixmap(placeholderRect, placeholder);
+    }
+
+    // adding item name
+    QFontMetrics metrics(option.font);
+    QString elided = metrics.elidedText(
+        fileMetadata.fileName(),
+        Qt::ElideMiddle,
+        itemRect.width() - PADDING * 2
+    );
+
+    QRect nameRect(
+        itemRect.left() + PADDING,
+        imageRect.bottom() + PIXMAPNAMEPADDING,
+        itemRect.width() - PADDING * 2,
+        metrics.height()
+    );
+
+    painter->setPen(option.palette.color(QPalette::Text));
+    painter->drawText(nameRect, Qt::AlignCenter, elided);
+}
+
+void FileCardDelegate::createFadeAnimation(QPersistentModelIndex index, int duration) {
+
+    QVariantAnimation *fade = new QVariantAnimation(this);
+    fade->setDuration(duration);
+    fade->setStartValue(0.0);
+    fade->setEndValue(1.0);
+    fade->setEasingCurve(QEasingCurve::InOutQuad);
+
+    connect(fade, &QVariantAnimation::valueChanged,
+                this, [this, index](const QVariant &value){
+                    opacityStore[index] = value.toDouble();
+                    emit indexUpdated(index);
+                }
+    );
+
+    fade->start(QVariantAnimation::DeleteWhenStopped);
+}
+
+void FileCardDelegate::applyOrSkipFade(QPersistentModelIndex index, bool previouslyEmpty) {
+
+    if (previouslyEmpty) {
+        createFadeAnimation(index, FADEDURATION);
+    }
+    else {
+        QMetaObject::invokeMethod(this, [this, index](){
+            emit indexUpdated(index);
+        }, Qt::QueuedConnection);
+    }
+}
+
+void FileCardDelegate::readSettings() {
+
+    QSettings settings;
+    settings.beginGroup("settings");
+    cardWidth = settings.value("selectedSizeVal").toInt();
+    cardRatio = std::round(settings.value("cardRatio").toFloat() * 1000.0) / 1000.0;
+    settings.endGroup();
+
+    emit sizeHintChanged(QModelIndex{});
+}
+
+void FileCardDelegate::indecesToVerify(QSet<QPersistentModelIndex> indeces) {
+
+    QSet<QPersistentModelIndex> verifiedIndices;
+
+    for (QPersistentModelIndex pIndex : indeces) {
+
+        QFileInfo folderMetadata = pIndex.data(Qt::UserRole).value<QFileInfo>();
+
+        if (fileNameToPixmapCache.contains(folderMetadata.fileName()) &&
+            fileNameToPixmapCache.value(folderMetadata.fileName()).width() == cardWidth) {
+
+            continue;
+        }
+        verifiedIndices.insert(pIndex);
+    }
+
+    QMetaObject::invokeMethod(this, [this, verifiedIndices](){
+        emit indecesToRender(verifiedIndices);
+    });
+}
+
+void FileCardDelegate::cacheRenderedItem(QPersistentModelIndex index, QPixmap pixmap){
+
+    QFileInfo folderMetadata = index.data(Qt::UserRole).value<QFileInfo>();
+    bool isEmpty = fileNameToPixmapCache.value(folderMetadata.fileName()).isNull() ? true : false;
+    fileNameToPixmapCache.insert(folderMetadata.fileName(), pixmap);
+
+    QMetaObject::invokeMethod(this, [this, index, isEmpty](){
+        emit pixmapCached(index, isEmpty);
+    }, Qt::QueuedConnection);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
