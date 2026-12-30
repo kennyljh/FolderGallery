@@ -177,12 +177,12 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
     statusBar()->showMessage("No directory selected.");
 
     filterDialog = new FilterDialog(this);
+    connect(filterDialog, &FilterDialog::sortByName,
+                this, &GalleryWindow::startSortByName);
+    connect(filterDialog, &FilterDialog::sortByDate,
+                this, &GalleryWindow::startSortByDate);
     connect(filterDialog, &FilterDialog::filterByName,
                 this, &GalleryWindow::startFilterByName);
-    connect(filterDialog, &FilterDialog::filterByDate,
-                this, &GalleryWindow::startFilterByDate);
-    connect(filterDialog, &FilterDialog::nameFilter,
-                this, &GalleryWindow::startNameFilter);
 
     if (settings.value("maximize").toBool()) showMaximized();
     settings.endGroup();
@@ -302,16 +302,19 @@ void GalleryWindow::openFilter() {
     filterDialog->move(point.toPoint());
 }
 
-void GalleryWindow::startFilterByName(bool nameAscend) {
+void GalleryWindow::startSortByName(bool nameAscend) {
 
+    qDebug() << "Name sort" << nameAscend;
 }
 
-void GalleryWindow::startFilterByDate(bool dateAscend) {
+void GalleryWindow::startSortByDate(bool dateAscend) {
 
+    qDebug() << "Date sort" << dateAscend;
 }
 
-void GalleryWindow::startNameFilter(QString name) {
+void GalleryWindow::startFilterByName(QString name) {
 
+    qDebug() << "Name filter" << name;
 }
 
 void GalleryWindow::resizeEvent(QResizeEvent *event) {

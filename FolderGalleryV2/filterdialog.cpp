@@ -120,5 +120,10 @@ void FilterDialog::reset() {
     settings.dateAscend = true;
     settings.nameAscend = true;
 
+    sortByNameBtn->setText(getNameSortText());
+    sortByDateBtn->setText(getDateSortText());
+
+    filterLayout->addWidget(selectedSortHLine, 1, 0);
+
     filterByNameLnEdt->clear();
 }
