@@ -155,6 +155,7 @@ void FileCardDelegate::applyOrSkipFade(QPersistentModelIndex index, bool previou
     else {
         QMetaObject::invokeMethod(this, [this, index](){
             emit indexUpdated(index);
+            emit sizeHintChanged(index);
         }, Qt::QueuedConnection);
     }
 }

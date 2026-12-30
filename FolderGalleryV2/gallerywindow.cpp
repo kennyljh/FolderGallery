@@ -89,6 +89,12 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
             searchBtn->setToolTip("Search Directory");
             connect(searchBtn, &QPushButton::clicked,
                         this, &GalleryWindow::searchDir);
+            connect(searchBtn, &QPushButton::clicked,
+                        this, [this](){
+                            filterDialog->accept();
+                            filterDialog->reset();
+                        }
+            );
 
             QFrame *vline = new QFrame(topBarFrame);
             vline->setFrameStyle(QFrame::VLine | QFrame::Sunken);
