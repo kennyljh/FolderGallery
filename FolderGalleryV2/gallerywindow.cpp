@@ -42,6 +42,8 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
     );
 
     model = new QStandardItemModel(this);
+    proxy = new QSortFilterProxyModel(this);
+    proxy->setSourceModel(model);
     delegate = new FolderCardDelegate(this);
 
     manager = new RenderManager(this);
@@ -121,7 +123,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
         galleryLayout->setContentsMargins(0, 0, 0, 0);
 
             foldersLstView = new QListView(galleryFrame);
-            foldersLstView->setModel(model);
+            foldersLstView->setModel(proxy);
             foldersLstView->setItemDelegate(delegate);
             foldersLstView->setViewMode(QListView::IconMode);
             foldersLstView->setUniformItemSizes(true);
@@ -175,7 +177,12 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
     statusBar()->showMessage("No directory selected.");
 
     filterDialog = new FilterDialog(this);
-    // todo - add connections for filterdialog signals
+    connect(filterDialog, &FilterDialog::filterByName,
+                this, &GalleryWindow::startFilterByName);
+    connect(filterDialog, &FilterDialog::filterByDate,
+                this, &GalleryWindow::startFilterByDate);
+    connect(filterDialog, &FilterDialog::nameFilter,
+                this, &GalleryWindow::startNameFilter);
 
     if (settings.value("maximize").toBool()) showMaximized();
     settings.endGroup();
@@ -249,7 +256,6 @@ void GalleryWindow::initModelDataAsync(
         return;
     }
 
-
     QThreadPool::globalInstance()->start([this, folderNamesToMetadata](){
 
         model->clear();
@@ -294,6 +300,18 @@ void GalleryWindow::openFilter() {
     point.setY(point.y() + 10);
 
     filterDialog->move(point.toPoint());
+}
+
+void GalleryWindow::startFilterByName(bool nameAscend) {
+
+}
+
+void GalleryWindow::startFilterByDate(bool dateAscend) {
+
+}
+
+void GalleryWindow::startNameFilter(QString name) {
+
 }
 
 void GalleryWindow::resizeEvent(QResizeEvent *event) {

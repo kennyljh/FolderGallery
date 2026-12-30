@@ -16,6 +16,7 @@
 #include <QListView>
 #include <QStandardItemModel>
 #include <QModelIndex>
+#include <QSortFilterProxyModel>
 
 /**
  * @brief The GalleryWindow class - home window of FolderGallery
@@ -38,6 +39,7 @@ class GalleryWindow : public QMainWindow {
         QListView *foldersLstView;
         AdaptiveScrollbar *scrollbar;
         QStandardItemModel *model;
+        QSortFilterProxyModel *proxy;
         FolderCardDelegate *delegate;
 
         RenderManager *manager;
@@ -103,6 +105,12 @@ class GalleryWindow : public QMainWindow {
          * @brief openFilter - called to open the filter dialog
          */
         void openFilter();
+
+        void startSortByName(bool nameAscend);
+
+        void startSortByDate(bool dateAscend);
+
+        void startFilterByName(QString name);
 
     protected:
         /**

@@ -15,60 +15,78 @@ class FilterDialog : public QDialog {
 
     private:
         QGridLayout *filterLayout;
-        QPushButton *filterByNameBtn;
-        QPushButton *filterByDateBtn;
-        QFrame *selectedFilterHLine;
-        QLineEdit *nameFilterLnEdt;
+        QPushButton *sortByNameBtn;
+        QPushButton *sortByDateBtn;
+        QFrame *selectedSortHLine;
+        QLineEdit *filterByNameLnEdt;
 
         QPushButton *resetBtn;
 
-        // filter settings that only hold for the current session
-        struct filterSettings {
-            bool filterByName = true;
-            bool filterByDate = false;
+        // sort settings that only hold for the current session
+        struct sortSettings {
+            bool sortByName = true;
+            bool sortByDate = false;
             bool nameAscend = true;
             bool dateAscend = true;
         };
 
-        filterSettings settings;
+        sortSettings settings;
 
         /**
-         * @brief getNameFilterText - retrieves the text to be displayed
-         * for the name filter button
+         * @brief getNameSortText - retrieves the text to be displayed
+         * for the name sort button
          * @return
          */
-        QString getNameFilterText();
+        QString getNameSortText();
 
         /**
-         * @brief getDateFilterText - retrieves the text to be displayed
-         * for the date filter button
+         * @brief getDateSortText - retrieves the text to be displayed
+         * for the date sort button
          * @return
          */
-        QString getDateFilterText();
+        QString getDateSortText();
 
         /**
-         * @brief insertSelectedFilterLine - inserts selection hline
+         * @brief insertSelectedSortLine - inserts selection hline
          * for the selected filter
          */
-        void insertSelectedFilterLine();
+        void insertSelectedSortLine();
 
     signals:
-        void filterByName(bool nameAscend);
+        /**
+         * @brief sortByName - emitted to start name sorting
+         * @param nameAscend - ascend or descend sorting
+         */
+        void sortByName(bool nameAscend);
 
-        void filterByDate(bool dateAscend);
+        /**
+         * @brief sortByDate - emitted to start fate sorting
+         * @param dateAscend - ascend or descend sorting
+         */
+        void sortByDate(bool dateAscend);
 
-        void nameFilter(QString name);
+        /**
+         * @brief filterByName - emitted to start name filtering
+         * @param name - given name
+         */
+        void filterByName(QString name);
 
     private slots:
         /**
-         * @brief nameFilterSelected - called to modify button text and settings
+         * @brief nameSortSelected - called to modify button text and settings
          */
-        void nameFilterSelected();
+        void nameSortSelected();
 
         /**
-         * @brief dateFilterSelected - called to modify button text and settings
+         * @brief dateSortSelected - called to modify button text and settings
          */
-        void dateFilterSelected();
+        void dateSortSelected();
+
+    public slots:
+        /**
+         * @brief reset - resets filter settings
+         */
+        void reset();
 };
 
 #endif // FILTERDIALOG_H

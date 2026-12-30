@@ -21,38 +21,41 @@ FilterDialog::FilterDialog(QWidget *parent) : QDialog (parent) {
         filterLayout->setColumnStretch(1, 0);
         filterLayout->setColumnStretch(2, 1);
 
-            filterByNameBtn = new QPushButton(getNameFilterText(), filterFrame);
-            connect(filterByNameBtn, &QPushButton::clicked,
-                        this, &FilterDialog::nameFilterSelected);
+            sortByNameBtn = new QPushButton(getNameSortText(), filterFrame);
+            connect(sortByNameBtn, &QPushButton::clicked,
+                        this, &FilterDialog::nameSortSelected);
 
-            filterByDateBtn = new QPushButton(getDateFilterText(), filterFrame);
-            connect(filterByDateBtn, &QPushButton::clicked,
-                        this, &FilterDialog::dateFilterSelected);
+            sortByDateBtn = new QPushButton(getDateSortText(), filterFrame);
+            connect(sortByDateBtn, &QPushButton::clicked,
+                        this, &FilterDialog::dateSortSelected);
 
-            filterByNameBtn->setMinimumWidth(filterByDateBtn->width());
-            filterByDateBtn->setMinimumWidth(filterByNameBtn->width());
+            sortByNameBtn->setMinimumWidth(sortByDateBtn->width());
+            sortByDateBtn->setMinimumWidth(sortByNameBtn->width());
 
-            selectedFilterHLine = new QFrame(filterFrame);
-            selectedFilterHLine->setFrameStyle(QFrame::HLine);
+            selectedSortHLine = new QFrame(filterFrame);
+            selectedSortHLine->setFrameStyle(QFrame::HLine);
 
-            nameFilterLnEdt = new QLineEdit(filterFrame);
-            nameFilterLnEdt->setPlaceholderText("Filter by name");
-            nameFilterLnEdt->setAlignment(Qt::AlignHCenter);
-            connect(nameFilterLnEdt, &QLineEdit::textEdited,
+            filterByNameLnEdt = new QLineEdit(filterFrame);
+            filterByNameLnEdt->setPlaceholderText("Filter by name");
+            filterByNameLnEdt->setAlignment(Qt::AlignHCenter);
+            connect(filterByNameLnEdt, &QLineEdit::textEdited,
                         this, [this](){
-                            emit nameFilter(nameFilterLnEdt->text());
+                            emit filterByName(filterByNameLnEdt->text());
                         }
             );
 
-        filterLayout->addWidget(filterByNameBtn, 0, 0);
-        filterLayout->addWidget(filterByDateBtn, 0, 2);
-        filterLayout->addWidget(selectedFilterHLine, 1, 0);
-        filterLayout->addWidget(nameFilterLnEdt, 2, 0, 1, 3);
+        filterLayout->addWidget(sortByNameBtn, 0, 0);
+        filterLayout->addWidget(sortByDateBtn, 0, 2);
+        filterLayout->addWidget(selectedSortHLine, 1, 0);
+        filterLayout->addWidget(filterByNameLnEdt, 2, 0, 1, 3);
 
         QFrame *buttonsFrame = new QFrame(mainFrame);
         QHBoxLayout *buttonsLayout = new QHBoxLayout(buttonsFrame);
 
             resetBtn = new QPushButton("Reset", buttonsFrame);
+            resetBtn->setMaximumWidth(resetBtn->width());
+            connect(resetBtn, &QPushButton::clicked,
+                        this, &FilterDialog::reset);
 
         buttonsLayout->addWidget(resetBtn);
 
@@ -63,49 +66,59 @@ FilterDialog::FilterDialog(QWidget *parent) : QDialog (parent) {
     this->setFixedSize(mainFrame->sizeHint());
 }
 
-QString FilterDialog::getNameFilterText() {
+QString FilterDialog::getNameSortText() {
 
     return settings.nameAscend ? "A-Z" : "Z-A" ;
 }
 
-QString FilterDialog::getDateFilterText() {
+QString FilterDialog::getDateSortText() {
 
     return settings.dateAscend ? "Date Created +" : "Date Created -";
 }
 
-void FilterDialog::nameFilterSelected() {
+void FilterDialog::nameSortSelected() {
 
-    if (settings.filterByName) settings.nameAscend = !settings.nameAscend;
+    if (settings.sortByName) settings.nameAscend = !settings.nameAscend;
     settings.dateAscend = true;
 
-    settings.filterByName = true;
-    settings.filterByDate = false;
+    settings.sortByName = true;
+    settings.sortByDate = false;
 
-    filterByNameBtn->setText(getNameFilterText());
-    filterByDateBtn->setText(getDateFilterText());
+    sortByNameBtn->setText(getNameSortText());
+    sortByDateBtn->setText(getDateSortText());
 
-    filterLayout->addWidget(selectedFilterHLine, 1, 0);
+    filterLayout->addWidget(selectedSortHLine, 1, 0);
 
     QMetaObject::invokeMethod(this, [this](){
-        emit filterByName(settings.nameAscend);
+        emit sortByName(settings.nameAscend);
     }, Qt::QueuedConnection);
 }
 
-void FilterDialog::dateFilterSelected() {
+void FilterDialog::dateSortSelected() {
 
-    if (settings.filterByDate) settings.dateAscend = !settings.dateAscend;
+    if (settings.sortByDate) settings.dateAscend = !settings.dateAscend;
     settings.nameAscend = true;
 
-    settings.filterByName = false;
-    settings.filterByDate = true;
+    settings.sortByName = false;
+    settings.sortByDate = true;
 
-    filterByNameBtn->setText(getNameFilterText());
-    filterByDateBtn->setText(getDateFilterText());
+    sortByNameBtn->setText(getNameSortText());
+    sortByDateBtn->setText(getDateSortText());
 
-    filterLayout->addWidget(selectedFilterHLine, 1, 2);
+    filterLayout->addWidget(selectedSortHLine, 1, 2);
 
     QMetaObject::invokeMethod(this, [this](){
-        emit filterByDate(settings.dateAscend);
+        emit sortByDate(settings.dateAscend);
     }, Qt::QueuedConnection);
 }
 
+void FilterDialog::reset() {
+
+    settings.sortByName = true;
+    settings.sortByDate = false;
+
+    settings.dateAscend = true;
+    settings.nameAscend = true;
+
+    filterByNameLnEdt->clear();
+}
