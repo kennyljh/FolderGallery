@@ -154,8 +154,8 @@ void FileCardDelegate::applyOrSkipFade(QPersistentModelIndex index, bool previou
     }
     else {
         QMetaObject::invokeMethod(this, [this, index](){
+            opacityStore[index] = 1.0;
             emit indexUpdated(index);
-            emit sizeHintChanged(index);
         }, Qt::QueuedConnection);
     }
 }
@@ -168,7 +168,9 @@ void FileCardDelegate::readSettings() {
     cardRatio = std::round(settings.value("cardRatio").toFloat() * 1000.0) / 1000.0;
     settings.endGroup();
 
-    emit sizeHintChanged(QModelIndex{});
+    QMetaObject::invokeMethod(this, [this](){
+        emit sizeHintChanged(QModelIndex{});
+    }, Qt::QueuedConnection);
 }
 
 void FileCardDelegate::indecesToVerify(QSet<QPersistentModelIndex> indeces) {
@@ -189,7 +191,7 @@ void FileCardDelegate::indecesToVerify(QSet<QPersistentModelIndex> indeces) {
 
     QMetaObject::invokeMethod(this, [this, verifiedIndices](){
         emit indecesToRender(verifiedIndices);
-    });
+    }, Qt::QueuedConnection);
 }
 
 void FileCardDelegate::cacheRenderedItem(QPersistentModelIndex index, QPixmap pixmap){
@@ -198,7 +200,10 @@ void FileCardDelegate::cacheRenderedItem(QPersistentModelIndex index, QPixmap pi
     bool isEmpty = fileNameToPixmapCache.value(fileMetadata.fileName()).isNull() ? true : false;
     fileNameToPixmapCache.insert(fileMetadata.fileName(), pixmap);
 
-    QMetaObject::invokeMethod(this, [this, index, isEmpty](){
+    QMetaObject::invokeMethod(this, [this, index, isEmpty]() {
+
+        opacityStore[index] = 0.0;
+        emit sizeHintChanged(index);
         emit pixmapCached(index, isEmpty);
     }, Qt::QueuedConnection);
 }

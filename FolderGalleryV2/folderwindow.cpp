@@ -30,6 +30,7 @@ FolderWindow::FolderWindow(QModelIndex index, QWidget *parent) : QMainWindow (pa
     );
 
     model = new QStandardItemModel(this);
+    proxy = new QSortFilterProxyModel(this);
     delegate = new FileCardDelegate(this);
 
     manager = new RenderManager(this);
@@ -178,7 +179,6 @@ FolderWindow::FolderWindow(QModelIndex index, QWidget *parent) : QMainWindow (pa
 
 void FolderWindow::initProxy() {
 
-    proxy = new QSortFilterProxyModel(this);
     proxy->setSourceModel(model);
     proxy->setDynamicSortFilter(true);
     proxy->setFilterCaseSensitivity(Qt::CaseInsensitive);

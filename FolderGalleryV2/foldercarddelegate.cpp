@@ -306,7 +306,9 @@ void FolderCardDelegate::readSettings() {
     cardPreviewAmount = settings.value("cardPreviewAmount").toInt();
     settings.endGroup();
 
-    emit sizeHintChanged(QModelIndex{});
+    QMetaObject::invokeMethod(this, [this](){
+        emit sizeHintChanged(QModelIndex{});
+    }, Qt::QueuedConnection);
 }
 
 void FolderCardDelegate::indecesToVerify(QSet<QPersistentModelIndex> indeces) {
@@ -327,7 +329,7 @@ void FolderCardDelegate::indecesToVerify(QSet<QPersistentModelIndex> indeces) {
 
     QMetaObject::invokeMethod(this, [this, verifiedIndices](){
         emit indecesToRender(verifiedIndices);
-    });
+    }, Qt::QueuedConnection);
 }
 
 void FolderCardDelegate::cacheRenderedItem(QPersistentModelIndex index, QPixmap pixmap){
@@ -336,7 +338,7 @@ void FolderCardDelegate::cacheRenderedItem(QPersistentModelIndex index, QPixmap 
     bool isEmpty = folderNameToPixmapCache.value(folderMetadata.fileName()).isNull() ? true : false;
     folderNameToPixmapCache.insert(folderMetadata.fileName(), pixmap);
 
-    QMetaObject::invokeMethod(this, [this, index, isEmpty](){
+    QMetaObject::invokeMethod(this, [this, index, isEmpty]() {
         emit pixmapCached(index, isEmpty);
     }, Qt::QueuedConnection);
 }

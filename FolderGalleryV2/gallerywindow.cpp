@@ -42,6 +42,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
     );
 
     model = new QStandardItemModel(this);
+    proxy = new QSortFilterProxyModel(this);
     delegate = new FolderCardDelegate(this);
 
     manager = new RenderManager(this);
@@ -158,7 +159,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
             );
             connect(foldersLstView, &QListView::clicked,
                         this, [this](const QModelIndex &index){
-                            emit cardClicked(proxy->mapToSource(index));
+                            emit cardClicked(index);
                         }
             );
             connect(this, &GalleryWindow::leftCard,
@@ -219,7 +220,6 @@ bool GalleryWindow::eventFilter(QObject *watched, QEvent *event) {
 
 void GalleryWindow::initProxy() {
 
-    proxy = new QSortFilterProxyModel(this);
     proxy->setSourceModel(model);
     proxy->setDynamicSortFilter(true);
     proxy->setFilterCaseSensitivity(Qt::CaseInsensitive);

@@ -8,6 +8,10 @@
 #include <QFileInfoList>
 #include <QFrame>
 
+/**
+ * @brief The FilterDialog class - a dialog displaying options for sorting and
+ * filtering view items
+ */
 class FilterDialog : public QDialog {
     Q_OBJECT
     public:
