@@ -38,7 +38,7 @@ FilterDialog::FilterDialog(QWidget *parent) : QDialog (parent) {
             filterByNameLnEdt = new QLineEdit(filterFrame);
             filterByNameLnEdt->setPlaceholderText("Filter by name");
             filterByNameLnEdt->setAlignment(Qt::AlignHCenter);
-            connect(filterByNameLnEdt, &QLineEdit::textEdited,
+            connect(filterByNameLnEdt, &QLineEdit::textChanged,
                         this, [this](){
                             emit filterByName(filterByNameLnEdt->text());
                         }

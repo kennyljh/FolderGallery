@@ -17,6 +17,7 @@
 #include <QStandardItemModel>
 #include <QModelIndex>
 #include <QSortFilterProxyModel>
+#include <QTimer>
 
 /**
  * @brief The GalleryWindow class - home window of FolderGallery
@@ -45,6 +46,12 @@ class GalleryWindow : public QMainWindow {
         RenderManager *manager;
 
         FilterDialog *filterDialog;
+
+        /**
+         * @brief nameFilterTimer - timer for deciding when to start
+         * a rendering after filter input
+         */
+        QTimer *nameFilterTimer;
 
     signals:
         /**
@@ -106,10 +113,22 @@ class GalleryWindow : public QMainWindow {
          */
         void openFilter();
 
+        /**
+         * @brief startSortByName - called to sort by name
+         * @param nameAscend - ascend or descend
+         */
         void startSortByName(bool nameAscend);
 
+        /**
+         * @brief startSortByDate - called to sort by date
+         * @param dateAscend - ascend or descend
+         */
         void startSortByDate(bool dateAscend);
 
+        /**
+         * @brief startFilterByName - called to filter by name
+         * @param name - given name
+         */
         void startFilterByName(QString name);
 
     protected:
@@ -131,7 +150,6 @@ class GalleryWindow : public QMainWindow {
          * @param event - observed event
          */
         void changeEvent(QEvent *event) override;
-
 };
 
 #endif // GALLERYWINDOW_H

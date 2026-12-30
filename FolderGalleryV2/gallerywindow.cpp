@@ -44,6 +44,10 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
     model = new QStandardItemModel(this);
     proxy = new QSortFilterProxyModel(this);
     proxy->setSourceModel(model);
+    proxy->setDynamicSortFilter(true);
+    proxy->setFilterCaseSensitivity(Qt::CaseInsensitive);
+    proxy->setFilterRole(Qt::UserRole + 2);
+    proxy->setFilterKeyColumn(0);
     delegate = new FolderCardDelegate(this);
 
     manager = new RenderManager(this);
@@ -184,6 +188,14 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
     connect(filterDialog, &FilterDialog::filterByName,
                 this, &GalleryWindow::startFilterByName);
 
+    nameFilterTimer = new QTimer(this);
+    nameFilterTimer->setSingleShot(true);
+    connect(nameFilterTimer, &QTimer::timeout,
+                this, [this](){
+                    manager->startRenderTimer();
+                }
+    );
+
     if (settings.value("maximize").toBool()) showMaximized();
     settings.endGroup();
 }
@@ -269,6 +281,12 @@ void GalleryWindow::initModelDataAsync(
             item->setData(
                 QVariant::fromValue(folderNamesToMetadata.value(folderName).filesMeta), Qt::UserRole + 1
             );
+            item->setData(
+                QVariant::fromValue(folderNamesToMetadata.value(folderName).folderMeta.fileName()), Qt::UserRole + 2
+            );
+            item->setData(
+                QVariant::fromValue(folderNamesToMetadata.value(folderName).folderMeta.birthTime()), Qt::UserRole + 3
+            );
 
             model->appendRow(item);
         }
@@ -305,16 +323,26 @@ void GalleryWindow::openFilter() {
 void GalleryWindow::startSortByName(bool nameAscend) {
 
     qDebug() << "Name sort" << nameAscend;
+    proxy->setSortRole(Qt::UserRole + 2);
+    nameAscend ? proxy->sort(0, Qt::AscendingOrder) : proxy->sort(0, Qt::DescendingOrder);
+
+    manager->startRenderTimer();
 }
 
 void GalleryWindow::startSortByDate(bool dateAscend) {
 
     qDebug() << "Date sort" << dateAscend;
+    proxy->setSortRole(Qt::UserRole + 3);
+    dateAscend ? proxy->sort(0, Qt::AscendingOrder) : proxy->sort(0, Qt::DescendingOrder);
+
+    manager->startRenderTimer();
 }
 
 void GalleryWindow::startFilterByName(QString name) {
 
     qDebug() << "Name filter" << name;
+    proxy->setFilterFixedString(name);
+    nameFilterTimer->start(500);
 }
 
 void GalleryWindow::resizeEvent(QResizeEvent *event) {
