@@ -42,7 +42,6 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
     );
 
     model = new QStandardItemModel(this);
-    proxy = new QSortFilterProxyModel(this);
     delegate = new FolderCardDelegate(this);
 
     manager = new RenderManager(this);
@@ -220,12 +219,18 @@ bool GalleryWindow::eventFilter(QObject *watched, QEvent *event) {
 
 void GalleryWindow::initProxy() {
 
+    proxy = new QSortFilterProxyModel(this);
     proxy->setSourceModel(model);
     proxy->setDynamicSortFilter(true);
     proxy->setFilterCaseSensitivity(Qt::CaseInsensitive);
     proxy->setFilterRole(Qt::UserRole + 2);
     proxy->setFilterKeyColumn(0);
     foldersLstView->setModel(proxy);
+}
+
+bool GalleryWindow::isModelEmpty() {
+
+    return model->rowCount() == 0 ? true : false;
 }
 
 void GalleryWindow::searchDir() {
@@ -337,6 +342,8 @@ void GalleryWindow::openFilter() {
 
 void GalleryWindow::startSortByName(bool nameAscend) {
 
+    if (isModelEmpty()) return;
+
     qDebug() << "Name sort" << nameAscend;
     proxy->setSortRole(Qt::UserRole + 2);
     nameAscend ? proxy->sort(0, Qt::AscendingOrder) : proxy->sort(0, Qt::DescendingOrder);
@@ -346,6 +353,8 @@ void GalleryWindow::startSortByName(bool nameAscend) {
 
 void GalleryWindow::startSortByDate(bool dateAscend) {
 
+    if (isModelEmpty()) return;
+
     qDebug() << "Date sort" << dateAscend;
     proxy->setSortRole(Qt::UserRole + 3);
     dateAscend ? proxy->sort(0, Qt::AscendingOrder) : proxy->sort(0, Qt::DescendingOrder);
@@ -354,6 +363,8 @@ void GalleryWindow::startSortByDate(bool dateAscend) {
 }
 
 void GalleryWindow::startFilterByName(QString name) {
+
+    if (isModelEmpty()) return;
 
     qDebug() << "Name filter" << name;
     proxy->setFilterFixedString(name);

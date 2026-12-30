@@ -53,6 +53,12 @@ class FolderWindow : public QMainWindow {
          */
         void initProxy();
 
+        /**
+         * @brief isModelEmpty - checks if the model has items in its rows
+         * @return - true if empty, otherwise false
+         */
+        bool isModelEmpty();
+
     signals:
         /**
          * @brief modelDataModified - emitted when model data is changed

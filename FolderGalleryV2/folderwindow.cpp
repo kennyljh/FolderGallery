@@ -187,6 +187,11 @@ void FolderWindow::initProxy() {
     filesLstView->setModel(proxy);
 }
 
+bool FolderWindow::isModelEmpty() {
+
+    return model->rowCount() == 0 ? true : false;
+}
+
 void FolderWindow::showMessage(const QString msg) {
 
     statusBar()->showMessage(msg);
@@ -285,6 +290,8 @@ void FolderWindow::openFilter() {
 
 void FolderWindow::startSortByName(bool nameAscend) {
 
+    if (isModelEmpty()) return;
+
     qDebug() << "Name sort" << nameAscend;
     proxy->setSortRole(Qt::UserRole + 2);
     nameAscend ? proxy->sort(0, Qt::AscendingOrder) : proxy->sort(0, Qt::DescendingOrder);
@@ -294,6 +301,8 @@ void FolderWindow::startSortByName(bool nameAscend) {
 
 void FolderWindow::startSortByDate(bool dateAscend) {
 
+    if (isModelEmpty()) return;
+
     qDebug() << "Date sort" << dateAscend;
     proxy->setSortRole(Qt::UserRole + 3);
     dateAscend ? proxy->sort(0, Qt::AscendingOrder) : proxy->sort(0, Qt::DescendingOrder);
@@ -302,6 +311,8 @@ void FolderWindow::startSortByDate(bool dateAscend) {
 }
 
 void FolderWindow::startFilterByName(QString name) {
+
+    if (isModelEmpty()) return;
 
     qDebug() << "Name filter" << name;
     proxy->setFilterFixedString(name);
