@@ -175,6 +175,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
     statusBar()->showMessage("No directory selected.");
 
     filterDialog = new FilterDialog(this);
+    // todo - add connections for filterdialog signals
 
     if (settings.value("maximize").toBool()) showMaximized();
     settings.endGroup();
@@ -248,6 +249,7 @@ void GalleryWindow::initModelDataAsync(
         return;
     }
 
+
     QThreadPool::globalInstance()->start([this, folderNamesToMetadata](){
 
         model->clear();
@@ -286,7 +288,6 @@ void GalleryWindow::openViewChange() {
 void GalleryWindow::openFilter() {
 
     filterDialog->show();
-    //todo - need to init
 
     QPointF point = filterBtn->mapToGlobal(QPoint(filterBtn->width() / 2, filterBtn->height()));
     point.setX(point.x() - filterDialog->width() / 2);

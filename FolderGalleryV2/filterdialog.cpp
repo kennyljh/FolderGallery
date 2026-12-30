@@ -5,6 +5,8 @@
 #include <QVBoxLayout>
 #include <QFrame>
 #include <QLabel>
+#include <QThreadPool>
+#include <QMap>
 
 FilterDialog::FilterDialog(QWidget *parent) : QDialog (parent) {
 
@@ -20,8 +22,12 @@ FilterDialog::FilterDialog(QWidget *parent) : QDialog (parent) {
         filterLayout->setColumnStretch(2, 1);
 
             filterByNameBtn = new QPushButton(getNameFilterText(), filterFrame);
+            connect(filterByNameBtn, &QPushButton::clicked,
+                        this, &FilterDialog::nameFilterSelected);
 
             filterByDateBtn = new QPushButton(getDateFilterText(), filterFrame);
+            connect(filterByDateBtn, &QPushButton::clicked,
+                        this, &FilterDialog::dateFilterSelected);
 
             filterByNameBtn->setMinimumWidth(filterByDateBtn->width());
             filterByDateBtn->setMinimumWidth(filterByNameBtn->width());
@@ -32,66 +38,29 @@ FilterDialog::FilterDialog(QWidget *parent) : QDialog (parent) {
             nameFilterLnEdt = new QLineEdit(filterFrame);
             nameFilterLnEdt->setPlaceholderText("Filter by name");
             nameFilterLnEdt->setAlignment(Qt::AlignHCenter);
-
-            startDateEdt = new QDateEdit(filterFrame);
-            startDateEdt->setDisplayFormat("MM/dd/yyyy");
-            startDateEdt->setButtonSymbols(QDateEdit::NoButtons);
-
-            QLabel *hLinelabel = new QLabel("-");
-
-            endDateEdt = new QDateEdit(filterFrame);
-            endDateEdt->setDisplayFormat("MM/dd/yyyy");
-            endDateEdt->setButtonSymbols(QDateEdit::NoButtons);
+            connect(nameFilterLnEdt, &QLineEdit::textEdited,
+                        this, [this](){
+                            emit nameFilter(nameFilterLnEdt->text());
+                        }
+            );
 
         filterLayout->addWidget(filterByNameBtn, 0, 0);
         filterLayout->addWidget(filterByDateBtn, 0, 2);
         filterLayout->addWidget(selectedFilterHLine, 1, 0);
         filterLayout->addWidget(nameFilterLnEdt, 2, 0, 1, 3);
-        filterLayout->addWidget(startDateEdt, 3, 0);
-        filterLayout->addWidget(hLinelabel, 3, 1);
-        filterLayout->addWidget(endDateEdt, 3, 2);
 
         QFrame *buttonsFrame = new QFrame(mainFrame);
         QHBoxLayout *buttonsLayout = new QHBoxLayout(buttonsFrame);
 
             resetBtn = new QPushButton("Reset", buttonsFrame);
 
-            QFrame *space = new QFrame(buttonsFrame);
-
-            filterBtn = new QPushButton("Filter", buttonsFrame);
-
-        buttonsLayout->addWidget(resetBtn, 0);
-        buttonsLayout->addWidget(space, 1);
-        buttonsLayout->addWidget(filterBtn, 0);
+        buttonsLayout->addWidget(resetBtn);
 
     mainLayout->addWidget(filterFrame, Qt::AlignCenter);
     mainLayout->addWidget(buttonsFrame, Qt::AlignCenter);
 
     mainFrame->adjustSize();
     this->setFixedSize(mainFrame->sizeHint());
-}
-
-void FilterDialog::initDataToFilter(QFileInfoList list) {
-
-    if (list.isEmpty()) {
-        qDebug() << "Nothing to filter";
-        return;
-    }
-
-    this->list = list;
-
-    QDate startDate = list.first().birthTime().date();
-    QDate endDate = list.first().birthTime().date();
-
-    for (QFileInfo metadata : list) {
-
-        QDate date = metadata.birthTime().date();
-
-        if (date < startDate) startDate = date;
-        if (date > endDate) endDate = date;
-    }
-    setStartDate(startDate);
-    setEndDate(endDate);
 }
 
 QString FilterDialog::getNameFilterText() {
@@ -104,28 +73,39 @@ QString FilterDialog::getDateFilterText() {
     return settings.dateAscend ? "Date Created +" : "Date Created -";
 }
 
-void FilterDialog::setStartDate(QDate date) {
+void FilterDialog::nameFilterSelected() {
 
-    settings.startDate = date;
-    startDateEdt->setDate(date);
-    startDateEdt->setMinimumDate(date);
+    if (settings.filterByName) settings.nameAscend = !settings.nameAscend;
+    settings.dateAscend = true;
+
+    settings.filterByName = true;
+    settings.filterByDate = false;
+
+    filterByNameBtn->setText(getNameFilterText());
+    filterByDateBtn->setText(getDateFilterText());
+
+    filterLayout->addWidget(selectedFilterHLine, 1, 0);
+
+    QMetaObject::invokeMethod(this, [this](){
+        emit filterByName(settings.nameAscend);
+    }, Qt::QueuedConnection);
 }
 
-void FilterDialog::setEndDate(QDate date) {
+void FilterDialog::dateFilterSelected() {
 
-    settings.endDate = date;
-    endDateEdt->setDate(date);
-    endDateEdt->setMaximumDate(date);
+    if (settings.filterByDate) settings.dateAscend = !settings.dateAscend;
+    settings.nameAscend = true;
+
+    settings.filterByName = false;
+    settings.filterByDate = true;
+
+    filterByNameBtn->setText(getNameFilterText());
+    filterByDateBtn->setText(getDateFilterText());
+
+    filterLayout->addWidget(selectedFilterHLine, 1, 2);
+
+    QMetaObject::invokeMethod(this, [this](){
+        emit filterByDate(settings.dateAscend);
+    }, Qt::QueuedConnection);
 }
-
-
-
-
-
-
-
-
-
-
-
 

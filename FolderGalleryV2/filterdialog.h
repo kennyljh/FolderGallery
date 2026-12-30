@@ -4,8 +4,6 @@
 #include <QDialog>
 #include <QPushButton>
 #include <QLineEdit>
-#include <QDateEdit>
-#include <QDate>
 #include <QGridLayout>
 #include <QFileInfoList>
 #include <QFrame>
@@ -15,29 +13,14 @@ class FilterDialog : public QDialog {
     public:
         explicit FilterDialog(QWidget *parent);
 
-        //todo - reset if window does a new search
-
-        /**
-         * @brief initDataToFilter - initializes the filter dialog
-         * with a list of QFileInfos to filter
-         * @param list - given QFileInfoList
-         */
-        void initDataToFilter(QFileInfoList list);
-
     private:
         QGridLayout *filterLayout;
         QPushButton *filterByNameBtn;
         QPushButton *filterByDateBtn;
         QFrame *selectedFilterHLine;
         QLineEdit *nameFilterLnEdt;
-        QDateEdit *startDateEdt;
-        QDateEdit *endDateEdt;
 
         QPushButton *resetBtn;
-        QPushButton *filterBtn;
-
-        // list of QFileInfos for sorting
-        QFileInfoList list;
 
         // filter settings that only hold for the current session
         struct filterSettings {
@@ -45,10 +28,6 @@ class FilterDialog : public QDialog {
             bool filterByDate = false;
             bool nameAscend = true;
             bool dateAscend = true;
-
-            QString nameFilter;
-            QDate startDate;
-            QDate endDate;
         };
 
         filterSettings settings;
@@ -73,12 +52,22 @@ class FilterDialog : public QDialog {
          */
         void insertSelectedFilterLine();
 
-        void setStartDate(QDate date);
+    signals:
+        void filterByName(bool nameAscend);
 
-        void setEndDate(QDate date);
+        void filterByDate(bool dateAscend);
 
+        void nameFilter(QString name);
+
+    private slots:
+        /**
+         * @brief nameFilterSelected - called to modify button text and settings
+         */
         void nameFilterSelected();
 
+        /**
+         * @brief dateFilterSelected - called to modify button text and settings
+         */
         void dateFilterSelected();
 };
 
