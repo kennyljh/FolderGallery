@@ -41,7 +41,11 @@ FolderWindow::FolderWindow(QModelIndex index, QWidget *parent) : QMainWindow (pa
     connect(manager, &RenderManager::renderedItemReady,
                 delegate, &FileCardDelegate::cacheRenderedItem);
     connect(this, &FolderWindow::modelDataModified,
-                manager, &RenderManager::startRenderTimer);
+                this, [this](){
+                    initProxy();
+                    manager->startRenderTimer();
+                }
+    );
     connect(delegate, &FileCardDelegate::sizeHintChanged,
                 manager, [this](const QModelIndex &index){
                     if (index.isValid()) return;
@@ -74,6 +78,8 @@ FolderWindow::FolderWindow(QModelIndex index, QWidget *parent) : QMainWindow (pa
 
             filterBtn = new QPushButton(QIcon(":/icons/filter-light.svg"), "", mainFrame);
             filterBtn->setToolTip("Filter");
+            connect(filterBtn, &QPushButton::clicked,
+                        this, &FolderWindow::openFilter);
 
             viewChangeBtn = new QPushButton(QIcon(":/icons/view-light.svg"), "", mainFrame);
             viewChangeBtn->setToolTip("Change View");
@@ -148,10 +154,37 @@ FolderWindow::FolderWindow(QModelIndex index, QWidget *parent) : QMainWindow (pa
 
     setWindowTitle(index.data(Qt::UserRole).value<QFileInfo>().fileName());
 
+    filterDialog = new FilterDialog(this);
+    connect(filterDialog, &FilterDialog::sortByName,
+                this, &FolderWindow::startSortByName);
+    connect(filterDialog, &FilterDialog::sortByDate,
+                this, &FolderWindow::startSortByDate);
+    connect(filterDialog, &FilterDialog::filterByName,
+                this, &FolderWindow::startFilterByName);
+
+    nameFilterTimer = new QTimer(this);
+    nameFilterTimer->setSingleShot(true);
+    connect(nameFilterTimer, &QTimer::timeout,
+                this, [this](){
+                    manager->startRenderTimer();
+                }
+    );
+
     if (settings.value("maximize").toBool()) showMaximized();
     settings.endGroup();
 
     initModelDataAsync(index);
+}
+
+void FolderWindow::initProxy() {
+
+    proxy = new QSortFilterProxyModel(this);
+    proxy->setSourceModel(model);
+    proxy->setDynamicSortFilter(true);
+    proxy->setFilterCaseSensitivity(Qt::CaseInsensitive);
+    proxy->setFilterRole(Qt::UserRole + 2);
+    proxy->setFilterKeyColumn(0);
+    filesLstView->setModel(proxy);
 }
 
 void FolderWindow::showMessage(const QString msg) {
@@ -205,6 +238,8 @@ void FolderWindow::initModelDataAsync(const QModelIndex index) {
 
             QStandardItem *item = new QStandardItem();
             item->setData(QVariant::fromValue(file), Qt::UserRole + 1);
+            item->setData(QVariant::fromValue(fileMetadata.fileName()), Qt::UserRole + 2);
+            item->setData(QVariant::fromValue(fileMetadata.birthTime()), Qt::UserRole + 3);
 
             model->appendRow(item);
         }
@@ -237,7 +272,41 @@ void FolderWindow::openFile(const QModelIndex &index) {
     }
 }
 
+void FolderWindow::openFilter() {
 
+    filterDialog->show();
+
+    QPointF point = filterBtn->mapToGlobal(QPoint(filterBtn->width() / 2, filterBtn->height()));
+    point.setX(point.x() - filterDialog->width() / 2);
+    point.setY(point.y() + 10);
+
+    filterDialog->move(point.toPoint());
+}
+
+void FolderWindow::startSortByName(bool nameAscend) {
+
+    qDebug() << "Name sort" << nameAscend;
+    proxy->setSortRole(Qt::UserRole + 2);
+    nameAscend ? proxy->sort(0, Qt::AscendingOrder) : proxy->sort(0, Qt::DescendingOrder);
+
+    manager->startRenderTimer();
+}
+
+void FolderWindow::startSortByDate(bool dateAscend) {
+
+    qDebug() << "Date sort" << dateAscend;
+    proxy->setSortRole(Qt::UserRole + 3);
+    dateAscend ? proxy->sort(0, Qt::AscendingOrder) : proxy->sort(0, Qt::DescendingOrder);
+
+    manager->startRenderTimer();
+}
+
+void FolderWindow::startFilterByName(QString name) {
+
+    qDebug() << "Name filter" << name;
+    proxy->setFilterFixedString(name);
+    nameFilterTimer->start(500);
+}
 
 
 

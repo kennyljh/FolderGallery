@@ -42,12 +42,6 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
     );
 
     model = new QStandardItemModel(this);
-    proxy = new QSortFilterProxyModel(this);
-    proxy->setSourceModel(model);
-    proxy->setDynamicSortFilter(true);
-    proxy->setFilterCaseSensitivity(Qt::CaseInsensitive);
-    proxy->setFilterRole(Qt::UserRole + 2);
-    proxy->setFilterKeyColumn(0);
     delegate = new FolderCardDelegate(this);
 
     manager = new RenderManager(this);
@@ -59,7 +53,11 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
     connect(manager, &RenderManager::renderedItemReady,
                 delegate, &FolderCardDelegate::cacheRenderedItem);
     connect(this, &GalleryWindow::modelDataModified,
-                manager, &RenderManager::startRenderTimer);
+                this, [this](){
+                    initProxy();
+                    manager->startRenderTimer();
+                }
+    );
     connect(delegate, &FolderCardDelegate::sizeHintChanged,
                 manager, [this](){
                     QTimer::singleShot(500, [this](){
@@ -85,12 +83,12 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
             currentDirLnEdt->setPlaceholderText("No directory selected");
             currentDirLnEdt->setText(settings.value("lastDir").toString());
             connect(currentDirLnEdt, &QLineEdit::returnPressed,
-                this, &GalleryWindow::searchDir);
+                        this, &GalleryWindow::searchDir);
 
             searchBtn = new QPushButton(QIcon(":/icons/search-light.svg"), "", mainFrame);
             searchBtn->setToolTip("Search Directory");
             connect(searchBtn, &QPushButton::clicked,
-                this, &GalleryWindow::searchDir);
+                        this, &GalleryWindow::searchDir);
 
             QFrame *vline = new QFrame(topBarFrame);
             vline->setFrameStyle(QFrame::VLine | QFrame::Sunken);
@@ -127,7 +125,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
         galleryLayout->setContentsMargins(0, 0, 0, 0);
 
             foldersLstView = new QListView(galleryFrame);
-            foldersLstView->setModel(proxy);
+            foldersLstView->setModel(model);
             foldersLstView->setItemDelegate(delegate);
             foldersLstView->setViewMode(QListView::IconMode);
             foldersLstView->setUniformItemSizes(true);
@@ -154,7 +152,7 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
             );
             connect(foldersLstView, &QListView::clicked,
                         this, [this](const QModelIndex &index){
-                            emit cardClicked(index);
+                            emit cardClicked(proxy->mapToSource(index));
                         }
             );
             connect(this, &GalleryWindow::leftCard,
@@ -211,6 +209,17 @@ bool GalleryWindow::eventFilter(QObject *watched, QEvent *event) {
         }
     }
     return QMainWindow::eventFilter(watched, event);
+}
+
+void GalleryWindow::initProxy() {
+
+    proxy = new QSortFilterProxyModel(this);
+    proxy->setSourceModel(model);
+    proxy->setDynamicSortFilter(true);
+    proxy->setFilterCaseSensitivity(Qt::CaseInsensitive);
+    proxy->setFilterRole(Qt::UserRole + 2);
+    proxy->setFilterKeyColumn(0);
+    foldersLstView->setModel(proxy);
 }
 
 void GalleryWindow::searchDir() {

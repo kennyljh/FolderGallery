@@ -53,6 +53,12 @@ class GalleryWindow : public QMainWindow {
          */
         QTimer *nameFilterTimer;
 
+        /**
+         * @brief initProxy - initializes the proxy for the view. Should
+         * only be called after the model has been initiated
+         */
+        void initProxy();
+
     signals:
         /**
          * @brief modelDataModified - emitted when model data is changed
