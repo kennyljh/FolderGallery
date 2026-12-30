@@ -2,6 +2,7 @@
 #include "folderprocessor.h"
 #include "settingsdialog.h"
 #include "viewchangedialog.h"
+#include "filterdialog.h"
 
 #include <QPushButton>
 #include <QFrame>
@@ -28,6 +29,7 @@
 #include <QPersistentModelIndex>
 #include <QTimer>
 #include <QModelIndex>
+#include <QPointF>
 
 GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
@@ -89,6 +91,8 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
             filterBtn = new QPushButton(QIcon(":/icons/filter-light.svg"), "", mainFrame);
             filterBtn->setToolTip("Filter");
+            connect(filterBtn, &QPushButton::clicked,
+                        this, &GalleryWindow::openFilter);
 
             viewChangeBtn = new QPushButton(QIcon(":/icons/view-light.svg"), "", mainFrame);
             viewChangeBtn->setToolTip("Change View");
@@ -169,6 +173,8 @@ GalleryWindow::GalleryWindow(QWidget *parent) : QMainWindow(parent) {
 
     setCentralWidget(mainFrame);
     statusBar()->showMessage("No directory selected.");
+
+    filterDialog = new FilterDialog(this);
 
     if (settings.value("maximize").toBool()) showMaximized();
     settings.endGroup();
@@ -275,6 +281,18 @@ void GalleryWindow::openViewChange() {
                 scrollbar, &AdaptiveScrollbar::readSettings);
 
     dialog->exec();
+}
+
+void GalleryWindow::openFilter() {
+
+    filterDialog->show();
+    //todo - need to init
+
+    QPointF point = filterBtn->mapToGlobal(QPoint(filterBtn->width() / 2, filterBtn->height()));
+    point.setX(point.x() - filterDialog->width() / 2);
+    point.setY(point.y() + 10);
+
+    filterDialog->move(point.toPoint());
 }
 
 void GalleryWindow::resizeEvent(QResizeEvent *event) {

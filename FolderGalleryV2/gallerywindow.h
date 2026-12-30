@@ -5,6 +5,7 @@
 #include "foldercarddelegate.h"
 #include "rendermanager.h"
 #include "adaptivescrollbar.h"
+#include "filterdialog.h"
 
 #include <QMainWindow>
 #include <QPushButton>
@@ -40,6 +41,8 @@ class GalleryWindow : public QMainWindow {
         FolderCardDelegate *delegate;
 
         RenderManager *manager;
+
+        FilterDialog *filterDialog;
 
     signals:
         /**
@@ -95,6 +98,11 @@ class GalleryWindow : public QMainWindow {
          * @brief openViewChange - opens the view change dialog
          */
         void openViewChange();
+
+        /**
+         * @brief openFilter - called to open the filter dialog
+         */
+        void openFilter();
 
     protected:
         /**
