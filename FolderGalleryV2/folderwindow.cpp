@@ -192,6 +192,14 @@ bool FolderWindow::isModelEmpty() {
     return model->rowCount() == 0 ? true : false;
 }
 
+void FolderWindow::resetModels() {
+
+    proxy->setSourceModel(nullptr);
+    proxy->setFilterRole(Qt::DisplayRole);
+    proxy->setSortRole(Qt::DisplayRole);
+    filesLstView->setModel(model);
+}
+
 void FolderWindow::showMessage(const QString msg) {
 
     statusBar()->showMessage(msg);
@@ -230,6 +238,8 @@ void FolderWindow::initModelDataAsync(const QModelIndex index) {
         qDebug() << "Model not initiated?";
         return;
     }
+
+    resetModels();
 
     QThreadPool::globalInstance()->start([this, index](){
 

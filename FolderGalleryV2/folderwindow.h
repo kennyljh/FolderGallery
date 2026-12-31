@@ -59,6 +59,11 @@ class FolderWindow : public QMainWindow {
          */
         bool isModelEmpty();
 
+        /**
+         * @brief resetModels - resets the source and proxy models
+         */
+        void resetModels();
+
     signals:
         /**
          * @brief modelDataModified - emitted when model data is changed

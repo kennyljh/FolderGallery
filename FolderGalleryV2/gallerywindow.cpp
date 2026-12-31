@@ -233,6 +233,14 @@ bool GalleryWindow::isModelEmpty() {
     return model->rowCount() == 0 ? true : false;
 }
 
+void GalleryWindow::resetModels() {
+
+    proxy->setSourceModel(nullptr);
+    proxy->setFilterRole(Qt::DisplayRole);
+    proxy->setSortRole(Qt::DisplayRole);
+    foldersLstView->setModel(model);
+}
+
 void GalleryWindow::searchDir() {
 
     FolderProcessor *processor = new FolderProcessor();
@@ -287,6 +295,8 @@ void GalleryWindow::initModelDataAsync(
         qDebug() << "Model not initiated?";
         return;
     }
+
+    resetModels();
 
     QThreadPool::globalInstance()->start([this, folderNamesToMetadata](){
 
