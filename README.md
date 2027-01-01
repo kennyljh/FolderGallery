@@ -1,5 +1,7 @@
-# FolderGallery
-
+<h1>
+    <img src="images/logo.png" width=30px>
+    FolderGallery
+</h1>
 An alternative way of browsing you image folders.
 
 
