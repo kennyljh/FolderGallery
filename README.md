@@ -10,15 +10,17 @@ An alternative way of browsing you image folders.
 
 
 ## Hover for image previews in your folders. Customizable too.
-| Previews | Settings |
+| Image Previews | Customizable Settings |
 |:---:|:---:|
 | ![FolderGallery preview](./images/foldergallery_preview.gif) | ![FolderGallery settings](./images/foldergallery_settings.png) |
 
 
 ## Change the sizes of folder cards to your liking. Also customizable.
-| Change View Sizes | Customize View Sizes |
-|:---:|:---:|
-| ![FolderGallery change view sizes](./images/foldergallery_chang_view.gif) | ![FolderGallery customize view sizes](./images/foldergallery_edit_view.gif) |
+### Changeable View Sizes 
+![FolderGallery change view sizes](./images/foldergallery_chang_view.gif)
+
+### Customizable View Sizes
+![FolderGallery customize view sizes](./images/foldergallery_edit_view.gif)
 
 
 ## Lightweight. Load only what you need to see.
@@ -32,6 +34,6 @@ An alternative way of browsing you image folders.
 ## Loads folder images as well.
 ![FolderGallery opening folders](./images/foldergallery_open_folders.gif)
 
-Also includes:
+### Also includes:
 - opening the image folder with your local file explorer
 - opening an image with your local image viewer
